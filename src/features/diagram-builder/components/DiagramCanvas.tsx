@@ -158,7 +158,10 @@ export function DiagramCanvas({ builder, sizeMode }: DiagramCanvasProps) {
     presentationMode: builder.presentationMode,
     scenePlaybackActive,
     completedNodeIds,
-  }), [builder.editingEdge?.id, builder.commitInlineEdgeEdit, builder.closeEdgeEditor, activeNodeIds, activeEdgeIds, arrivalNodeIds, builder.presentationMode, scenePlaybackActive, completedNodeIds]);
+    editingTextNodeId: builder.editingTextNodeId,
+    startEditingText: builder.startEditingText,
+    stopEditingText: builder.stopEditingText,
+  }), [builder.editingEdge?.id, builder.commitInlineEdgeEdit, builder.closeEdgeEditor, activeNodeIds, activeEdgeIds, arrivalNodeIds, builder.presentationMode, scenePlaybackActive, completedNodeIds, builder.editingTextNodeId, builder.startEditingText, builder.stopEditingText]);
 
   const sizeClass = sizeMode !== 'standard' ? `canvas--size-${sizeMode}` : '';
   const sceneActive = Boolean(builder.recordingSceneId || builder.playingSceneId);
@@ -170,6 +173,10 @@ export function DiagramCanvas({ builder, sizeMode }: DiagramCanvasProps) {
       onMouseDown={(e) => { if (e.button === 2) setIsPanning(true); }}
       onMouseUp={() => setIsPanning(false)}
       onMouseLeave={() => setIsPanning(false)}
+      onDoubleClick={(e) => {
+        // Only on the empty pane — double-clicking a node or edge keeps its own behavior.
+        if ((e.target as HTMLElement).classList.contains('react-flow__pane')) builder.addTextAtScreenPoint(e.clientX, e.clientY);
+      }}
     >
       {builder.recordingSceneId && (
         <div className="scene-banner scene-banner--recording">
@@ -182,8 +189,8 @@ export function DiagramCanvas({ builder, sizeMode }: DiagramCanvasProps) {
           Reproduciendo: {playingScene.name} ({builder.scenePlaybackIndex + 1}/{playingScene.steps.length})
         </div>
       )}
-      {builder.sceneRecordWarning && (
-        <div className="scene-banner scene-banner--warning">{builder.sceneRecordWarning}</div>
+      {builder.notice && (
+        <div className="scene-banner scene-banner--warning" role="status">{builder.notice}</div>
       )}
       <EdgeEditContext.Provider value={edgeEditContext}>
         <ReactFlow
@@ -207,6 +214,7 @@ export function DiagramCanvas({ builder, sizeMode }: DiagramCanvasProps) {
           onPaneClick={builder.clearSelection}
           onPaneContextMenu={(e) => e.preventDefault()}
           fitView
+          zoomOnDoubleClick={false}
           connectionMode={ConnectionMode.Loose}
           panOnDrag={isTouch ? true : [2]}
           selectionOnDrag={!isTouch}
@@ -216,7 +224,8 @@ export function DiagramCanvas({ builder, sizeMode }: DiagramCanvasProps) {
           nodesDraggable={!builder.presentationMode}
           nodesConnectable={!builder.presentationMode}
           edgesReconnectable={!builder.presentationMode}
-          deleteKeyCode={builder.presentationMode ? [] : ['Delete', 'Backspace']}
+          // Delete/Backspace are handled by useDiagramBuilder's shortcut handler.
+          deleteKeyCode={null}
         >
           <Background variant={BackgroundVariant.Lines} gap={27} lineWidth={1} color="#e5e9f0" style={{ backgroundColor: '#ffffff' }} />
           <Controls showInteractive={false} />

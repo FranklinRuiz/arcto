@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } fro
 import {
   Activity, AlertTriangle, BrushCleaning, CheckCheck, ChevronRight,
   Download, FileImage, FileJson, Layers, LayoutGrid, Loader2,
-  MoreHorizontal, Trash2, Undo2, Upload, Video,
+  MoreHorizontal, Redo2, Trash2, Undo2, Upload, Video,
 } from 'lucide-react';
 import type { AlignAxis } from '../types/diagram.types';
 import type { SizeMode } from './DiagramCanvas';
@@ -41,11 +41,13 @@ interface AppToolbarProps {
   hasSelection: boolean;
   selectedNodesCount: number;
   canUndo: boolean;
-  saveStatus: 'saved' | 'saving';
+  canRedo: boolean;
+  saveStatus: 'saved' | 'saving' | 'error';
   diagramTitle: string;
   onTitleChange: (title: string) => void;
   onToggleLibrary: () => void;
   undo: () => void;
+  redo: () => void;
   deleteSelected: () => void;
   alignNodes: (axis: AlignAxis) => void;
   clearDiagram: () => void;
@@ -65,11 +67,13 @@ export function AppToolbar({
   hasSelection,
   selectedNodesCount,
   canUndo,
+  canRedo,
   saveStatus,
   diagramTitle,
   onTitleChange,
   onToggleLibrary,
   undo,
+  redo,
   deleteSelected,
   alignNodes,
   clearDiagram,
@@ -193,10 +197,13 @@ export function AppToolbar({
       {/* ── Right: Status + Actions ── */}
       <div className="app-header__right">
         {/* Save status */}
-        <div className={`app-header__save-status app-header__save-status--${saveStatus}`}>
-          {saveStatus === 'saving'
-            ? <><Loader2 size={12} className="app-header__spin" /><span>Guardando…</span></>
-            : <><CheckCheck size={12} /><span>Guardado</span></>}
+        <div
+          className={`app-header__save-status app-header__save-status--${saveStatus}`}
+          title={saveStatus === 'error' ? 'El navegador no tiene espacio o bloquea el almacenamiento. Exporta el diagrama para no perder cambios.' : undefined}
+        >
+          {saveStatus === 'saving' && <><Loader2 size={12} className="app-header__spin" /><span>Guardando…</span></>}
+          {saveStatus === 'saved' && <><CheckCheck size={12} /><span>Guardado</span></>}
+          {saveStatus === 'error' && <><AlertTriangle size={12} /><span>No se pudo guardar</span></>}
         </div>
 
         <div className="app-header__div" />
@@ -210,6 +217,15 @@ export function AppToolbar({
           title="Deshacer (Ctrl+Z)"
         >
           <Undo2 size={15} />
+        </button>
+        <button
+          type="button"
+          onClick={redo}
+          disabled={!canRedo || presentationMode}
+          className="header-btn"
+          title="Rehacer (Ctrl+Y)"
+        >
+          <Redo2 size={15} />
         </button>
         <button
           type="button"

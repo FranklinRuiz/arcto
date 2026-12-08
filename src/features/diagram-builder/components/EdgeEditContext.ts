@@ -16,6 +16,10 @@ export interface EdgeEditContextValue {
   scenePlaybackActive: boolean;
   /** Ids of nodes that have finished sending to every one of their targets in the current Scene playback — these show a "done" checkmark badge. */
   completedNodeIds: ReadonlySet<string>;
+  /** Id of the free-text node currently being typed into (only one at a time). */
+  editingTextNodeId: string | null;
+  startEditingText: (nodeId: string) => void;
+  stopEditingText: () => void;
 }
 
 const EMPTY_SET: ReadonlySet<string> = new Set();
@@ -30,4 +34,7 @@ export const EdgeEditContext = createContext<EdgeEditContextValue>({
   presentationMode: false,
   scenePlaybackActive: false,
   completedNodeIds: EMPTY_SET,
+  editingTextNodeId: null,
+  startEditingText: () => {},
+  stopEditingText: () => {},
 });

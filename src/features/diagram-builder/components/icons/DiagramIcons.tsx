@@ -26,16 +26,6 @@ function IconBase({ children, size = 22 }: IconBaseProps) {
   );
 }
 
-export function BoxIcon({ size }: IconProps) {
-  return (
-    <IconBase size={size}>
-      <rect x="7" y="4" width="13" height="16" rx="2" />
-      <rect x="4" y="7" width="6" height="3.2" rx="1.1" />
-      <rect x="4" y="13.8" width="6" height="3.2" rx="1.1" />
-    </IconBase>
-  );
-}
-
 export function ServerIcon({ size }: IconProps) {
   return (
     <IconBase size={size}>
@@ -72,19 +62,6 @@ export function PromptTemplateIcon({ size }: IconProps) {
   );
 }
 
-export function RagPipelineIcon({ size }: IconProps) {
-  return (
-    <IconBase size={size}>
-      <ellipse cx="4.6" cy="7.4" rx="2.6" ry="1.3" />
-      <path d="M2 7.4v8.2c0 .72 1.16 1.3 2.6 1.3s2.6-.58 2.6-1.3V7.4" />
-      <path d="M7.6 12h1.4" strokeWidth="1.4" />
-      <circle cx="13.4" cy="11.4" r="3.2" />
-      <path d="m15.7 13.7 2.1 2.1" strokeWidth="1.4" />
-      <rect x="18.4" y="8.6" width="3.4" height="6.8" rx="1.2" />
-    </IconBase>
-  );
-}
-
 export function TypeIcon({ size }: IconProps) {
   return (
     <IconBase size={size}>
@@ -103,18 +80,6 @@ export function LayerIcon({ size }: IconProps) {
   );
 }
 
-export function TokenizationIcon({ size }: IconProps) {
-  return (
-    <IconBase size={size}>
-      <rect x="2.4" y="8" width="7.4" height="8" rx="1.6" />
-      <circle cx="6.1" cy="12" r="1" fill="currentColor" stroke="none" />
-      <path d="M10.4 12h2.4M11.6 10.8 12.8 12l-1.2 1.2" strokeWidth="1.2" />
-      <path d="M17.8 7.6 21.6 9.8v4.4l-3.8 2.2-3.8-2.2V9.8l3.8-2.2Z" />
-      <circle cx="17.8" cy="12" r="1.1" />
-    </IconBase>
-  );
-}
-
 export function RiskIcon({ size }: IconProps) {
   return (
     <IconBase size={size}>
@@ -128,15 +93,11 @@ export function RiskIcon({ size }: IconProps) {
 // ─── Icon map ─────────────────────────────────────────────────────────────
 
 const baseIconMap: Partial<Record<NodeKind, (props: IconProps) => ReactElement>> = {
-  // Core
-  [NODE_KINDS.DEFAULT]:        BoxIcon,
   // AI extended
   [NODE_KINDS.PROMPT_TEMPLATE]: PromptTemplateIcon,
   [NODE_KINDS.KNOWLEDGE_BASE]:  KnowledgeBaseIcon,
-  [NODE_KINDS.RAG_PIPELINE]:    RagPipelineIcon,
   // Arquitectura y riesgo
   [NODE_KINDS.LAYER]:           LayerIcon,
-  [NODE_KINDS.TOKENIZATION]:    TokenizationIcon,
   [NODE_KINDS.RISK]:            RiskIcon,
 };
 

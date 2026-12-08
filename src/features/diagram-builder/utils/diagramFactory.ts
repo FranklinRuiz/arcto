@@ -2,6 +2,16 @@ import { MarkerType, type XYPosition } from '@xyflow/react';
 import { C4_BOUNDARY_SIZE, C4_GREY, getC4NodeSize } from '../constants/c4.constants';
 import { NODE_KINDS, type AnnotationNode, type C4BoundaryNode, type C4Node, type C4TitleNode, type C4PaletteEntry, type EdgeFormData, type GroupNode, type IconNode, type LabelNode, type NodeFormData, type NodeKind, type PaletteItem, type SoftwareEdge, type SoftwareNode, type SoftwareNodeData } from '../types/diagram.types';
 
+/**
+ * Collision-safe unique id. `crypto.randomUUID` only exists in secure contexts
+ * (https / localhost) — opening the dev server over a LAN IP falls back to a
+ * time + 8 random base36 chars id, still far from the old 1-in-1000 odds.
+ */
+export function uid(): string {
+  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID();
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
 function isNodeKind(value: unknown): value is NodeKind {
   return Object.values(NODE_KINDS).includes(value as NodeKind);
 }
@@ -27,7 +37,7 @@ export function createNode(params: {
   const kind = params.item.type || NODE_KINDS.BACKEND;
 
   return {
-    id: `${kind}-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    id: `${kind}-${uid()}`,
     type: 'softwareNode',
     position: params.position,
     data: {
@@ -147,7 +157,7 @@ export function createAnimatedEdge(params: {
   targetKind?: NodeKind;
 }): SoftwareEdge {
   return {
-    id: `edge-${params.source}-${params.target}-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    id: `edge-${params.source}-${params.target}-${uid()}`,
     source: params.source,
     target: params.target,
     sourceHandle: params.sourceHandle,
@@ -169,7 +179,7 @@ export function createC4Edge(params: {
   targetHandle?: string | null;
 }): SoftwareEdge {
   return {
-    id: `edge-${params.source}-${params.target}-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    id: `edge-${params.source}-${params.target}-${uid()}`,
     source: params.source,
     target: params.target,
     sourceHandle: params.sourceHandle,
@@ -187,7 +197,7 @@ export function createC4Node(params: { entry: C4PaletteEntry; position: XYPositi
   if (!params.entry.node) return null;
   const size = getC4NodeSize(params.entry.node.shape);
   return {
-    id: `c4-${params.entry.id}-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    id: `c4-${params.entry.id}-${uid()}`,
     type: 'c4Node',
     position: params.position,
     width: size.width,
@@ -199,7 +209,7 @@ export function createC4Node(params: { entry: C4PaletteEntry; position: XYPositi
 export function createC4Boundary(params: { entry: C4PaletteEntry; position: XYPosition }): C4BoundaryNode | null {
   if (!params.entry.boundary) return null;
   return {
-    id: `c4-${params.entry.id}-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    id: `c4-${params.entry.id}-${uid()}`,
     type: 'c4Boundary',
     position: params.position,
     width: C4_BOUNDARY_SIZE.width,
@@ -212,7 +222,7 @@ export function createC4Boundary(params: { entry: C4PaletteEntry; position: XYPo
 export function createC4Title(params: { entry: C4PaletteEntry; position: XYPosition }): C4TitleNode | null {
   if (!params.entry.title) return null;
   return {
-    id: `c4-${params.entry.id}-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    id: `c4-${params.entry.id}-${uid()}`,
     type: 'c4Title',
     position: params.position,
     data: { ...params.entry.title },
@@ -225,7 +235,7 @@ export function createIconNode(params: {
 }): IconNode {
   const kind = params.item.type || NODE_KINDS.BACKEND;
   return {
-    id: `icon-${kind}-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    id: `icon-${kind}-${uid()}`,
     type: 'iconNode',
     position: params.position,
     data: {
@@ -240,7 +250,7 @@ export function createIconNode(params: {
 
 export function createGroupNode(params: { position: XYPosition }): GroupNode {
   return {
-    id: `group-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    id: `group-${uid()}`,
     type: 'groupNode',
     position: params.position,
     style: { width: 460, height: 320 },
@@ -251,7 +261,7 @@ export function createGroupNode(params: { position: XYPosition }): GroupNode {
 
 export function createLabelNode(params: { position: XYPosition }): LabelNode {
   return {
-    id: `label-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    id: `label-${uid()}`,
     type: 'labelNode',
     position: params.position,
     data: { text: 'Etiqueta', color: '#7A5A22', rotation: 0, bold: false },
@@ -266,7 +276,7 @@ export function createAnnotationNode(params: {
   bg: string;
 }): AnnotationNode {
   return {
-    id: `annotation-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    id: `annotation-${uid()}`,
     type: 'annotationNode',
     position: params.position,
     data: { icon: params.icon, label: params.label, color: params.color, bg: params.bg },

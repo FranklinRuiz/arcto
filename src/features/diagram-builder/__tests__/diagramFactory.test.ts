@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { NODE_KINDS } from '../types/diagram.types';
-import { buildEdgeFormFromEdge, buildNodeFormFromNode, createAnimatedEdge, createNode, normalizeNodeData } from '../utils/diagramFactory';
+import { buildEdgeFormFromEdge, buildNodeFormFromNode, createAnimatedEdge, createNode, normalizeNodeData, uid } from '../utils/diagramFactory';
 import { INITIAL_EDGES, INITIAL_NODES } from '../constants/diagram.constants';
 
 describe('diagramFactory', () => {
@@ -26,7 +26,8 @@ describe('diagramFactory', () => {
 
     expect(edge.source).toBe('a');
     expect(edge.target).toBe('b');
-    expect(edge.animated).toBe(true);
+    // Edges start static; motion comes from presentation mode / scenes.
+    expect(edge.animated).toBe(false);
     expect(edge.label).toBe('');
   });
 
@@ -39,7 +40,12 @@ describe('diagramFactory', () => {
   });
 
   it('builds forms from node and edge', () => {
-    expect(buildNodeFormFromNode(INITIAL_NODES[0]).label).toBe('Frontend Web');
-    expect(buildEdgeFormFromEdge(INITIAL_EDGES[0]).label).toBe('HTTPS / JSON');
+    expect(buildNodeFormFromNode(INITIAL_NODES[0]).label).toBe(INITIAL_NODES[0].data.label);
+    expect(buildEdgeFormFromEdge(INITIAL_EDGES[0]).label).toBe(INITIAL_EDGES[0].label);
+  });
+
+  it('generates unique ids even when created in the same millisecond', () => {
+    const ids = new Set(Array.from({ length: 500 }, () => uid()));
+    expect(ids.size).toBe(500);
   });
 });

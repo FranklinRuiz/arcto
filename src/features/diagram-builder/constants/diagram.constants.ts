@@ -37,19 +37,19 @@ export const KIND_CATEGORY: Record<NodeKind, NodeCategory> = {
   // Datos y almacenamiento
   [NODE_KINDS.DATABASE]:       'data',
   [NODE_KINDS.CACHE]:          'data',
-  [NODE_KINDS.QUEUE]:          'data',
+  [NODE_KINDS.QUEUE]:          'messaging',
   [NODE_KINDS.OBJECT_STORAGE]: 'data',
   [NODE_KINDS.FILE_STORAGE]:   'data',
   [NODE_KINDS.VECTOR_DB]:      'data',
   [NODE_KINDS.ETL]:            'data',
   [NODE_KINDS.KNOWLEDGE_BASE]: 'data',
-  [NODE_KINDS.METRICS]:        'data',
+  [NODE_KINDS.METRICS]:        'observability',
   // Mensajería e integración
   [NODE_KINDS.EVENT_BUS]:      'messaging',
   [NODE_KINDS.PUBSUB]:         'messaging',
   [NODE_KINDS.WEBHOOK]:        'messaging',
-  [NODE_KINDS.MCP_SERVER]:     'messaging',
-  [NODE_KINDS.GUARDRAILS]:     'messaging',
+  [NODE_KINDS.MCP_SERVER]:     'ai',
+  [NODE_KINDS.GUARDRAILS]:     'ai',
   // Observabilidad
   [NODE_KINDS.LOGGING]:        'observability',
   [NODE_KINDS.MONITORING]:     'observability',

@@ -81,11 +81,13 @@ export function DiagramBuilderPage() {
         hasSelection={builder.hasSelection}
         selectedNodesCount={builder.selectedNodesCount}
         canUndo={builder.canUndo}
+        canRedo={builder.canRedo}
         saveStatus={builder.saveStatus}
         diagramTitle={diagramTitle}
         onTitleChange={setDiagramTitle}
         onToggleLibrary={toggleLibrary}
         undo={builder.undo}
+        redo={builder.redo}
         deleteSelected={builder.deleteSelected}
         alignNodes={builder.alignNodes}
         clearDiagram={builder.clearDiagram}

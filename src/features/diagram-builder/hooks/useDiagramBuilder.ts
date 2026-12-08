@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, DragEvent } from 'react';
-import { addEdge, getNodesBounds, getViewportForBounds, MarkerType, reconnectEdge, useEdgesState, useNodesState, type Connection, type Edge, type NodeChange, type ReactFlowInstance } from '@xyflow/react';
+import { addEdge, getNodesBounds, getViewportForBounds, MarkerType, reconnectEdge, useEdgesState, useNodesState, type Connection, type Edge, type NodeChange, type ReactFlowInstance, type XYPosition } from '@xyflow/react';
 import { toPng } from 'html-to-image';
 import { INITIAL_EDGES, INITIAL_NODES } from '../constants/diagram.constants';
 import { SoftwareNodeComponent } from '../components/SoftwareNode';
@@ -14,10 +14,39 @@ import { C4BoundaryNodeComponent } from '../components/C4BoundaryNode';
 import { C4TitleNodeComponent } from '../components/C4TitleNode';
 import { findC4Entry, getC4NodeSize } from '../constants/c4.constants';
 import { type AlignAxis, type C4BoundaryData, type C4NodeData, type C4TitleData, type C4PalettePayload, type EdgeFormData, type GroupFormData, type LabelFormData, type NodeFormData, type PaletteItem, type Scene, type SoftwareEdge, type SoftwareNode, type TextNodeData } from '../types/diagram.types';
-import { createAnimatedEdge, createAnnotationNode, createC4Boundary, createC4Edge, createC4Node, createC4Title, createGroupNode, createIconNode, createLabelNode, createNode, normalizeNodeData } from '../utils/diagramFactory';
+import { createAnimatedEdge, createAnnotationNode, createC4Boundary, createC4Edge, createC4Node, createC4Title, createGroupNode, createIconNode, createLabelNode, createNode, normalizeNodeData, uid } from '../utils/diagramFactory';
 import { isValidDiagramPayload } from '../utils/diagramValidation';
 
 const STORAGE_KEY = 'arcto-diagram';
+const HISTORY_LIMIT = 60;
+
+type HistorySnapshot = { nodes: SoftwareNode[]; edges: SoftwareEdge[] };
+
+/**
+ * C4 nodes aren't user-resizable — always re-apply the current default size so
+ * diagrams saved (or exported) before a size tweak pick it up when loaded.
+ */
+function applyC4Sizes<T extends { type?: string; data?: unknown }>(nodes: T[]): T[] {
+  return nodes.map((node) => {
+    if (node.type !== 'c4Node') return node;
+    const size = getC4NodeSize((node.data as C4NodeData).shape);
+    // `measured` is what React Flow actually renders at — it's cached from
+    // the last session and must be overwritten too, not just width/height.
+    return { ...node, width: size.width, height: size.height, measured: size };
+  });
+}
+
+/**
+ * The diagram's content, ignoring UI-only state (selection, dragging, cached
+ * measurements). Undo history compares these so that clicking around doesn't
+ * create history steps.
+ */
+function contentSignature(nodes: SoftwareNode[], edges: SoftwareEdge[]): string {
+  return JSON.stringify({
+    n: nodes.map(({ selected: _s, dragging: _d, measured: _m, ...rest }) => rest),
+    e: edges.map(({ selected: _s, ...rest }) => rest),
+  });
+}
 
 function loadFromStorage(): { nodes: SoftwareNode[]; edges: SoftwareEdge[]; scenes: Scene[] } | null {
   try {
@@ -25,15 +54,7 @@ function loadFromStorage(): { nodes: SoftwareNode[]; edges: SoftwareEdge[]; scen
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (!isValidDiagramPayload(parsed)) return null;
-    const nodes = (parsed.nodes as Array<{ type?: string; data?: unknown }>).map((node) => {
-      // C4 nodes aren't user-resizable — always re-apply the current default
-      // size so diagrams saved before a size tweak pick it up on load.
-      if (node.type !== 'c4Node') return node;
-      const size = getC4NodeSize((node.data as C4NodeData).shape);
-      // `measured` is what React Flow actually renders at — it's cached from
-      // the last session and must be overwritten too, not just width/height.
-      return { ...node, width: size.width, height: size.height, measured: size };
-    });
+    const nodes = applyC4Sizes(parsed.nodes as Array<{ type?: string; data?: unknown }>);
     return {
       nodes: nodes as SoftwareNode[],
       edges: parsed.edges as SoftwareEdge[],
@@ -52,14 +73,25 @@ export function useDiagramBuilder() {
   const [rfInstance, setRfInstance] = useState<ReactFlowInstance<SoftwareNode, SoftwareEdge> | null>(null);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [editingEdgeId, setEditingEdgeId] = useState<string | null>(null);
+  // Free-text node being typed into. Lives here (not in the node's data) so it's
+  // never persisted and only one text can be in edit mode at a time.
+  const [editingTextNodeId, setEditingTextNodeId] = useState<string | null>(null);
+  const startEditingText = useCallback((nodeId: string) => setEditingTextNodeId(nodeId), []);
+  const stopEditingText = useCallback(() => setEditingTextNodeId(null), []);
   const [presentationMode, setPresentationMode] = useState(false);
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
 
   // ── Scenes: user-defined, ordered node-to-node animated sequences ──
   const [scenes, setScenes] = useState<Scene[]>(saved?.scenes ?? []);
   const [recordingSceneId, setRecordingSceneId] = useState<string | null>(null);
-  const [sceneRecordWarning, setSceneRecordWarning] = useState<string | null>(null);
-  const sceneWarningTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Short-lived message shown over the canvas (scene warnings, import/export errors).
+  const [notice, setNotice] = useState<string | null>(null);
+  const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const showNotice = useCallback((message: string, durationMs = 2200) => {
+    setNotice(message);
+    if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
+    noticeTimerRef.current = setTimeout(() => setNotice(null), durationMs);
+  }, []);
   const [playingSceneId, setPlayingSceneId] = useState<string | null>(null);
   const [scenePlaybackIndex, setScenePlaybackIndex] = useState(0);
   const [isScenePlaying, setIsScenePlaying] = useState(false);
@@ -122,43 +154,74 @@ export function useDiagramBuilder() {
     c4Title: C4TitleNodeComponent,
   }), []);
 
-  // ── Historial para deshacer ──
-  const historyRef = useRef<Array<{ nodes: SoftwareNode[]; edges: SoftwareEdge[] }>>([]);
+  // ── Historial para deshacer / rehacer ──
+  const historyRef = useRef<HistorySnapshot[]>([]);
   const historyIndexRef = useRef(-1);
-  const isUndoingRef = useRef(false);
+  // Signature of the snapshot at historyIndexRef — a change only becomes a new
+  // history step when the content differs from it (selection doesn't count).
+  const historySignatureRef = useRef<string | null>(null);
   const [canUndo, setCanUndo] = useState(false);
+  const [canRedo, setCanRedo] = useState(false);
+
+  const syncHistoryFlags = useCallback(() => {
+    setCanUndo(historyIndexRef.current > 0);
+    setCanRedo(historyIndexRef.current < historyRef.current.length - 1);
+  }, []);
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      if (isUndoingRef.current) {
-        isUndoingRef.current = false;
-        setCanUndo(historyIndexRef.current > 0);
-        return;
-      }
-      const snapshot = { nodes, edges };
+      const signature = contentSignature(nodes, edges);
+      if (signature === historySignatureRef.current) return;
       historyRef.current = historyRef.current.slice(0, historyIndexRef.current + 1);
-      historyRef.current.push(snapshot);
-      if (historyRef.current.length > 60) historyRef.current.shift();
-      else historyIndexRef.current++;
-      setCanUndo(historyIndexRef.current > 0);
+      historyRef.current.push({ nodes, edges });
+      if (historyRef.current.length > HISTORY_LIMIT) historyRef.current.shift();
+      historyIndexRef.current = historyRef.current.length - 1;
+      historySignatureRef.current = signature;
+      syncHistoryFlags();
     }, 500);
     return () => clearTimeout(timer);
-  }, [nodes, edges]);
+  }, [nodes, edges, syncHistoryFlags]);
 
   // ── Guardar en localStorage ──
-  const [saveStatus, setSaveStatus] = useState<'saved' | 'saving'>('saved');
+  const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'error'>('saved');
   const isFirstSave = useRef(true);
 
   useEffect(() => {
     if (!isFirstSave.current) setSaveStatus('saving');
     if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ nodes, edges, scenes }));
       isFirstSave.current = false;
-      setSaveStatus('saved');
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ nodes, edges, scenes }));
+        setSaveStatus('saved');
+      } catch {
+        // Quota exceeded or storage disabled (e.g. private mode).
+        setSaveStatus('error');
+      }
     }, 600);
     return () => { if (saveTimer.current) clearTimeout(saveTimer.current); };
   }, [nodes, edges, scenes]);
+
+  /** Adds an empty free-text node and puts it straight into edit mode, ready to type. */
+  const addTextNode = useCallback((position: XYPosition) => {
+    const newNode = {
+      id: `text-${uid()}`,
+      type: 'textNode',
+      position,
+      data: { text: '', bold: false, italic: false, underline: false, fontSize: 16, color: '#0f172a', fontFamily: 'inter' },
+    } as unknown as SoftwareNode;
+    setNodes((current) => current.concat(newNode));
+    setSelectedNodeId(newNode.id);
+    setEditingTextNodeId(newNode.id);
+  }, [setNodes]);
+
+  /** Double-click on empty canvas: create a text right under the cursor. */
+  const addTextAtScreenPoint = useCallback((clientX: number, clientY: number) => {
+    if (!rfInstance || presentationMode || recordingSceneId) return;
+    const position = rfInstance.screenToFlowPosition({ x: clientX, y: clientY });
+    // Nudge so the caret lands roughly where the user clicked, not the box's corner.
+    addTextNode({ x: position.x - 4, y: position.y - 12 });
+  }, [rfInstance, presentationMode, recordingSceneId, addTextNode]);
 
   const selectNode = useCallback((node: SoftwareNode) => {
     setSelectedNodeId(node.id);
@@ -267,14 +330,7 @@ export function useDiagramBuilder() {
         const position = rfInstance.screenToFlowPosition({ x: event.clientX, y: event.clientY });
 
         if (payload.__isText) {
-          const newNode = {
-            id: `text-${Date.now()}`,
-            type: 'textNode',
-            position,
-            data: { text: 'Texto', bold: false, italic: false, underline: false, fontSize: 16, color: '#0f172a', fontFamily: 'inter' },
-          } as unknown as SoftwareNode;
-          setNodes((current) => current.concat(newNode));
-          setSelectedNodeId(newNode.id);
+          addTextNode(position);
         } else if (payload.__isGroup) {
           const newGroup = createGroupNode({ position: { x: position.x - 200, y: position.y - 140 } });
           setNodes((current) => [newGroup as unknown as SoftwareNode, ...current]);
@@ -292,7 +348,7 @@ export function useDiagramBuilder() {
 
           if (edgeId) {
             const newAnnotation = {
-              id: `eanno-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+              id: `eanno-${uid()}`,
               icon: payload.icon as string,
               label: payload.label as string,
               color: payload.color as string,
@@ -343,7 +399,7 @@ export function useDiagramBuilder() {
         // invalid drop data, ignore
       }
     },
-    [rfInstance, presentationMode, setNodes, setEdges],
+    [rfInstance, presentationMode, setNodes, setEdges, addTextNode],
   );
 
   const updateEdgeDataById = useCallback(
@@ -515,37 +571,78 @@ export function useDiagramBuilder() {
     }
   }, [nodes, edges, selectedNodeId, selectedEdgeId, presentationMode, setNodes, setEdges, pruneScenesForNodes]);
 
-  const undo = useCallback(() => {
-    if (presentationMode) return;
-    if (historyIndexRef.current <= 0) return;
-    historyIndexRef.current--;
-    const snapshot = historyRef.current[historyIndexRef.current];
-    isUndoingRef.current = true;
-    setNodes(snapshot.nodes);
-    setEdges(snapshot.edges);
+  const restoreHistoryStep = useCallback((index: number) => {
+    const snapshot = historyRef.current[index];
+    if (!snapshot) return;
+    historyIndexRef.current = index;
+    // Mark the restored content as current so the history effect doesn't
+    // record it again (and so it doesn't wipe the redo steps).
+    historySignatureRef.current = contentSignature(snapshot.nodes, snapshot.edges);
+    setNodes(snapshot.nodes.map((n) => (n.selected ? { ...n, selected: false } : n)));
+    setEdges(snapshot.edges.map((e) => (e.selected ? { ...e, selected: false } : e)));
     setSelectedNodeId(null);
+    setSelectedEdgeId(null);
     setEditingEdgeId(null);
-    setCanUndo(historyIndexRef.current > 0);
-  }, [presentationMode, setNodes, setEdges]);
+    syncHistoryFlags();
+  }, [setNodes, setEdges, syncHistoryFlags]);
+
+  const undo = useCallback(() => {
+    if (presentationMode || historyIndexRef.current <= 0) return;
+    restoreHistoryStep(historyIndexRef.current - 1);
+  }, [presentationMode, restoreHistoryStep]);
+
+  const redo = useCallback(() => {
+    if (presentationMode || historyIndexRef.current >= historyRef.current.length - 1) return;
+    restoreHistoryStep(historyIndexRef.current + 1);
+  }, [presentationMode, restoreHistoryStep]);
 
   const deleteSelectedRef = useRef(deleteSelected);
   deleteSelectedRef.current = deleteSelected;
   const undoRef = useRef(undo);
   undoRef.current = undo;
+  const redoRef = useRef(redo);
+  redoRef.current = redo;
+  const nodesRef = useRef(nodes);
+  nodesRef.current = nodes;
+  const selectedNodeIdRef = useRef(selectedNodeId);
+  selectedNodeIdRef.current = selectedNodeId;
+  const presentationModeRef = useRef(presentationMode);
+  presentationModeRef.current = presentationMode;
 
+  // Single owner of the delete / undo / redo shortcuts — React Flow's own
+  // deleteKeyCode is disabled in DiagramCanvas so Delete doesn't run twice.
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement).tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      const target = e.target as HTMLElement;
+      const tag = target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || target.isContentEditable) return;
+
+      // Enter / F2 on a single selected free text → start typing into it.
+      if ((e.key === 'Enter' || e.key === 'F2') && !e.ctrlKey && !e.metaKey && !e.altKey && !presentationModeRef.current) {
+        const selected = nodesRef.current.filter((n) => n.selected);
+        const candidate = selected.length === 1
+          ? selected[0]
+          : selected.length === 0 ? nodesRef.current.find((n) => n.id === selectedNodeIdRef.current) : undefined;
+        if ((candidate?.type as string | undefined) === 'textNode') {
+          e.preventDefault();
+          setEditingTextNodeId(candidate!.id);
+        }
+        return;
+      }
 
       if (e.key === 'Delete' || e.key === 'Backspace') {
         deleteSelectedRef.current();
         return;
       }
 
-      if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      const key = e.key.toLowerCase();
+      if (key === 'z' && !e.shiftKey) {
         e.preventDefault();
         undoRef.current();
+      } else if ((key === 'z' && e.shiftKey) || key === 'y') {
+        e.preventDefault();
+        redoRef.current();
       }
     };
     document.addEventListener('keydown', onKeyDown);
@@ -566,7 +663,7 @@ export function useDiagramBuilder() {
 
   // ── Scene CRUD ──
   const createScene = useCallback(() => {
-    const id = `scene-${Date.now()}`;
+    const id = `scene-${uid()}`;
     setScenes((current) => [...current, { id, name: `Escena ${current.length + 1}`, steps: [] }]);
     setPlayingSceneId(null);
     setIsScenePlaying(false);
@@ -578,13 +675,12 @@ export function useDiagramBuilder() {
   const deleteScene = useCallback((sceneId: string) => {
     setScenes((current) => current.filter((s) => s.id !== sceneId));
     setRecordingSceneId((id) => (id === sceneId ? null : id));
-    setPlayingSceneId((id) => {
-      if (id !== sceneId) return id;
+    if (playingSceneId === sceneId) {
+      setPlayingSceneId(null);
       setIsScenePlaying(false);
       setScenePlaybackIndex(0);
-      return null;
-    });
-  }, []);
+    }
+  }, [playingSceneId]);
 
   const renameScene = useCallback((sceneId: string, name: string) => {
     const trimmed = name.trim() || 'Escena';
@@ -607,33 +703,27 @@ export function useDiagramBuilder() {
 
   const recordSceneNode = useCallback(
     (nodeId: string) => {
-      if (!recordingSceneId) return;
+      const scene = scenes.find((s) => s.id === recordingSceneId);
+      if (!scene) return;
+      const lastId = scene.steps[scene.steps.length - 1];
+      if (lastId === nodeId) return;
+
+      // Valid if ANY node already in the path connects directly to the one just
+      // clicked — not just the last one. That's what lets one node branch out to
+      // several targets (A -> B dead end, click C: A still connects to C, so
+      // playback resolves the source for that hop back to A on its own, with no
+      // need to store a "return to A" step) instead of forcing a single straight line.
+      const hasSource = !lastId || scene.steps.some((stepId) => edges.some((e) => e.source === stepId && e.target === nodeId));
+      if (!hasSource) {
+        showNotice('No hay una conexión directa entre esos nodos');
+        return;
+      }
+
       setScenes((current) =>
-        current.map((scene) => {
-          if (scene.id !== recordingSceneId) return scene;
-          const lastId = scene.steps[scene.steps.length - 1];
-          if (lastId === nodeId) return scene;
-
-          if (!lastId) return { ...scene, steps: [nodeId] };
-
-          // Valid if ANY node already in the path connects directly to the one just
-          // clicked — not just the last one. That's what lets one node branch out to
-          // several targets (A -> B dead end, click C: A still connects to C, so
-          // playback resolves the source for that hop back to A on its own, with no
-          // need to store a "return to A" step) instead of forcing a single straight line.
-          const hasSource = scene.steps.some((stepId) => edges.some((e) => e.source === stepId && e.target === nodeId));
-          if (!hasSource) {
-            setSceneRecordWarning('No hay una conexión directa entre esos nodos');
-            if (sceneWarningTimerRef.current) clearTimeout(sceneWarningTimerRef.current);
-            sceneWarningTimerRef.current = setTimeout(() => setSceneRecordWarning(null), 2200);
-            return scene;
-          }
-
-          return { ...scene, steps: [...scene.steps, nodeId] };
-        }),
+        current.map((s) => (s.id === scene.id ? { ...s, steps: [...s.steps, nodeId] } : s)),
       );
     },
-    [recordingSceneId, edges],
+    [recordingSceneId, scenes, edges, showNotice],
   );
 
   // ── Scene playback ──
@@ -682,17 +772,16 @@ export function useDiagramBuilder() {
     // time to fully complete before the step advances and unmounts it.
     const durationMs = 2350;
     const timer = setTimeout(() => {
-      setScenePlaybackIndex((i) => {
-        if (i + 1 >= playingScene.steps.length) {
-          if (sceneLoop) return 0;
-          // Finished — go back to a clean "not playing" state (Reproducir button)
-          // instead of sitting paused on the last step.
-          setIsScenePlaying(false);
-          setPlayingSceneId(null);
-          return 0;
-        }
-        return i + 1;
-      });
+      if (scenePlaybackIndex + 1 < playingScene.steps.length) {
+        setScenePlaybackIndex(scenePlaybackIndex + 1);
+        return;
+      }
+      setScenePlaybackIndex(0);
+      if (sceneLoop) return;
+      // Finished — go back to a clean "not playing" state (Reproducir button)
+      // instead of sitting paused on the last step.
+      setIsScenePlaying(false);
+      setPlayingSceneId(null);
     }, durationMs);
     return () => clearTimeout(timer);
   }, [isScenePlaying, scenePlaybackIndex, playingScene, sceneLoop]);
@@ -709,14 +798,7 @@ export function useDiagramBuilder() {
       const position = { x: base.x + jitter(), y: base.y + jitter() };
 
       if ('__isText' in payload) {
-        const newNode = {
-          id: `text-${Date.now()}`,
-          type: 'textNode',
-          position,
-          data: { text: 'Texto', bold: false, italic: false, underline: false, fontSize: 16, color: '#0f172a', fontFamily: 'inter' },
-        } as unknown as SoftwareNode;
-        setNodes((current) => current.concat(newNode));
-        setSelectedNodeId(newNode.id);
+        addTextNode(position);
       } else if ('__isGroup' in payload) {
         const newGroup = createGroupNode({ position: { x: position.x - 200, y: position.y - 140 } });
         setNodes((current) => [newGroup as unknown as SoftwareNode, ...current]);
@@ -748,7 +830,7 @@ export function useDiagramBuilder() {
         setSelectedNodeId(newNode.id);
       }
     },
-    [rfInstance, presentationMode, setNodes],
+    [rfInstance, presentationMode, setNodes, addTextNode],
   );
 
   const exportJson = useCallback((title = 'diagrama-software') => {
@@ -835,12 +917,12 @@ export function useDiagramBuilder() {
       link.download = `${safeFilename}.png`;
       link.click();
     }).catch(() => {
-      // image generation failed, ignore
+      showNotice('No se pudo exportar la imagen', 3500);
     }).finally(() => {
       restoreMarkers();
       restoreEdgeStyles();
     });
-  }, [nodes]);
+  }, [nodes, showNotice]);
 
   const importJson = useCallback(
     (event: ChangeEvent<HTMLInputElement>, onTitleFound?: (title: string) => void) => {
@@ -851,16 +933,19 @@ export function useDiagramBuilder() {
       reader.onload = () => {
         try {
           const parsed = JSON.parse(String(reader.result));
-          if (!isValidDiagramPayload(parsed)) return;
+          if (!isValidDiagramPayload(parsed)) {
+            showNotice('El archivo no es un diagrama válido', 3500);
+            return;
+          }
 
           if (typeof parsed.title === 'string' && parsed.title.trim()) {
             onTitleFound?.(parsed.title.trim());
           }
 
-          setNodes(parsed.nodes.map((node) => {
+          setNodes(applyC4Sizes(parsed.nodes.map((node) => {
             if (node.type === 'textNode' || node.type === 'groupNode' || node.type === 'labelNode' || node.type === 'annotationNode' || node.type === 'c4Node' || node.type === 'c4Boundary' || node.type === 'c4Title') return node as unknown as SoftwareNode;
             return { ...node, data: normalizeNodeData(node.data) };
-          }) as SoftwareNode[]);
+          }) as SoftwareNode[]));
           setEdges(parsed.edges);
           setScenes(Array.isArray(parsed.scenes) ? parsed.scenes : []);
           setRecordingSceneId(null);
@@ -870,14 +955,18 @@ export function useDiagramBuilder() {
           setSelectedNodeId(null);
           setEditingEdgeId(null);
         } catch {
-          // invalid JSON, ignore
+          showNotice('No se pudo leer el archivo: no es JSON válido', 3500);
         } finally {
           event.target.value = '';
         }
       };
+      reader.onerror = () => {
+        showNotice('No se pudo leer el archivo', 3500);
+        event.target.value = '';
+      };
       reader.readAsText(file);
     },
-    [setNodes, setEdges],
+    [setNodes, setEdges, showNotice],
   );
 
   return {
@@ -902,7 +991,9 @@ export function useDiagramBuilder() {
     toggleEdgeAsync,
     onReconnect,
     undo,
+    redo,
     canUndo,
+    canRedo,
     saveStatus,
     alignNodes,
     deleteSelected,
@@ -920,11 +1011,15 @@ export function useDiagramBuilder() {
     liveUpdateNode,
     updateTextNodeData,
     placeItem,
+    addTextAtScreenPoint,
+    editingTextNodeId,
+    startEditingText,
+    stopEditingText,
     presentationMode,
     togglePresentationMode,
     scenes,
     recordingSceneId,
-    sceneRecordWarning,
+    notice,
     createScene,
     deleteScene,
     renameScene,

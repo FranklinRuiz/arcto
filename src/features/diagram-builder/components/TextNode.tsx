@@ -1,53 +1,183 @@
-import { useContext, useEffect, useRef, useState } from 'react';
-import { NodeResizer, useReactFlow, type NodeProps } from '@xyflow/react';
-import type { TextNode } from '../types/diagram.types';
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { NodeResizer, useReactFlow, useStore, type NodeProps } from '@xyflow/react';
+import type { TextNode, TextNodeData } from '../types/diagram.types';
 import { EdgeEditContext } from './EdgeEditContext';
 
 const FONT_SIZES = [10, 12, 14, 16, 18, 20, 24, 28, 32, 40, 48];
-const TB_COLORS = ['#0f172a', '#64748b', '#6366f1', '#0ea5e9', '#16a34a', '#dc2626', '#ea580c', '#f59e0b'];
+
+const TEXT_COLORS = [
+  { value: '#0f172a', name: 'Negro' },
+  { value: '#64748b', name: 'Gris' },
+  { value: '#6366f1', name: 'Índigo' },
+  { value: '#0ea5e9', name: 'Azul' },
+  { value: '#16a34a', name: 'Verde' },
+  { value: '#dc2626', name: 'Rojo' },
+  { value: '#ea580c', name: 'Naranja' },
+  { value: '#f59e0b', name: 'Ámbar' },
+];
+
+/** Quick styles. "Nota" matches a brand-new text, so new texts read as "Nota". */
+const TEXT_STYLES: Array<{ id: string; name: string; patch: Pick<TextNodeData, 'fontSize' | 'bold' | 'fontFamily'> }> = [
+  { id: 'title',    name: 'Título',    patch: { fontSize: 28, bold: true,  fontFamily: 'inter' } },
+  { id: 'subtitle', name: 'Subtítulo', patch: { fontSize: 20, bold: true,  fontFamily: 'inter' } },
+  { id: 'note',     name: 'Nota',      patch: { fontSize: 16, bold: false, fontFamily: 'inter' } },
+  { id: 'code',     name: 'Código',    patch: { fontSize: 14, bold: false, fontFamily: 'jetbrains' } },
+];
+
+const ALIGNS: Array<{ value: NonNullable<TextNodeData['align']>; title: string; path: string }> = [
+  { value: 'left',   title: 'Alinear a la izquierda', path: 'M2 4h12M2 8h8M2 12h10' },
+  { value: 'center', title: 'Centrar',                path: 'M2 4h12M4 8h8M3 12h10' },
+  { value: 'right',  title: 'Alinear a la derecha',   path: 'M2 4h12M6 8h8M4 12h10' },
+];
+
+type Menu = 'style' | 'color' | null;
 
 function autoHeight(el: HTMLTextAreaElement) {
   el.style.height = 'auto';
   el.style.height = `${el.scrollHeight}px`;
 }
 
-export function TextNodeComponent({ id, data, selected, width }: NodeProps<TextNode>) {
-  const { updateNodeData } = useReactFlow();
-  const { presentationMode } = useContext(EdgeEditContext);
-  const [editing, setEditing] = useState(false);
+/** Toolbar controls act on mousedown with preventDefault so the textarea keeps focus while typing. */
+const keepFocus = (action: () => void) => (e: React.MouseEvent) => {
+  e.preventDefault();
+  e.stopPropagation();
+  action();
+};
+
+export function TextNodeComponent({ id, data, selected }: NodeProps<TextNode>) {
+  const { updateNodeData, deleteElements } = useReactFlow();
+  const { presentationMode, editingTextNodeId, startEditingText, stopEditingText } = useContext(EdgeEditContext);
+  const editing = editingTextNodeId === id && !presentationMode;
   const [draft, setDraft] = useState('');
+  const [openMenu, setOpenMenu] = useState<Menu>(null);
   const ref = useRef<HTMLTextAreaElement>(null);
   const sizerRef = useRef<HTMLSpanElement>(null);
+  const toolbarRef = useRef<HTMLDivElement>(null);
+  const nodeElRef = useRef<HTMLDivElement>(null);
+  // Where the toolbar fits on screen: above the text by default, below it near the top edge.
+  const [placement, setPlacement] = useState<'top' | 'bottom'>('top');
+  const [shiftX, setShiftX] = useState(0);
+  const [menuDown, setMenuDown] = useState(false);
+  // Guards against committing twice (e.g. Esc followed by the blur it causes).
+  const committedRef = useRef(false);
 
-  const isResized = width !== undefined;
+  // The `width` prop is always set (it's the measured width), so it can't tell a
+  // hand-resized text from an auto-sized one. Only a resize writes `width` onto the node itself.
+  const isResized = useStore((s) => s.nodeLookup.get(id)?.width !== undefined);
+  const showToolbar = (selected || editing) && !presentationMode;
+  // Re-measure while the toolbar is shown and the view pans/zooms or the node moves.
+  // Hidden toolbars select null, so other text nodes don't re-render on every pan frame.
+  const transform = useStore((s) => (showToolbar ? s.transform : null));
+  const nodePosition = useStore((s) => (showToolbar ? s.nodeLookup.get(id)?.internals.positionAbsolute : null));
+  const align = data.align ?? 'left';
+  const activeStyle = TEXT_STYLES.find((s) =>
+    s.patch.fontSize === data.fontSize && s.patch.bold === data.bold && s.patch.fontFamily === (data.fontFamily ?? 'inter'));
+  const activeColor = TEXT_COLORS.find((c) => c.value === data.color);
 
+  // Entering edit mode (new text, double-click, Enter/F2): load the current text and focus.
   useEffect(() => {
-    if (editing && ref.current) {
-      ref.current.focus();
-      autoHeight(ref.current);
-      ref.current.setSelectionRange(ref.current.value.length, ref.current.value.length);
-    }
+    if (!editing) return;
+    committedRef.current = false;
+    setDraft(data.text);
+    // A just-created node stays `visibility: hidden` until React Flow measures it,
+    // and hidden elements can't take focus — retry for a few frames until it sticks.
+    let frame = 0;
+    let raf = 0;
+    const tryFocus = () => {
+      const el = ref.current;
+      if (el) {
+        el.focus();
+        if (document.activeElement === el) {
+          autoHeight(el);
+          el.setSelectionRange(el.value.length, el.value.length);
+          return;
+        }
+      }
+      if (++frame < 30) raf = requestAnimationFrame(tryFocus);
+    };
+    raf = requestAnimationFrame(tryFocus);
+    return () => cancelAnimationFrame(raf);
+    // Only when edit mode starts — not on every text change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editing]);
 
+  // Keep the textarea sized to its content — also when a style changes the font mid-typing.
   useEffect(() => {
-    if (editing && !isResized && ref.current && sizerRef.current) {
-      ref.current.style.width = `${sizerRef.current.offsetWidth + 4}px`;
-    }
-  }, [draft, editing, isResized]);
+    if (!editing || !ref.current) return;
+    if (!isResized && sizerRef.current) ref.current.style.width = `${sizerRef.current.offsetWidth + 4}px`;
+    autoHeight(ref.current);
+  }, [draft, editing, isResized, data.fontSize, data.fontFamily, data.bold, data.italic]);
 
-  const update = (patch: Partial<TextNode['data']>) => updateNodeData(id, patch);
+  // Close an open menu on any click outside the toolbar, or when the toolbar goes away.
+  useEffect(() => {
+    if (!openMenu) return;
+    const onDown = (e: MouseEvent) => {
+      if (!toolbarRef.current?.contains(e.target as Node)) setOpenMenu(null);
+    };
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, [openMenu]);
+  useEffect(() => { if (!showToolbar) setOpenMenu(null); }, [showToolbar]);
+
+  // Keep the toolbar inside the canvas: flip it below the text when there's no room
+  // above, and slide it sideways when it would overflow the left/right edge.
+  useLayoutEffect(() => {
+    const tb = toolbarRef.current;
+    const nodeEl = nodeElRef.current;
+    const pane = nodeEl?.closest('.react-flow');
+    if (!showToolbar || !tb || !nodeEl || !pane || !transform) return;
+    const zoom = transform[2];
+    const paneRect = pane.getBoundingClientRect();
+    const nodeRect = nodeEl.getBoundingClientRect();
+    const tbRect = tb.getBoundingClientRect();
+    const needed = tbRect.height + 18 * zoom;
+    const roomAbove = nodeRect.top - paneRect.top;
+    const roomBelow = paneRect.bottom - nodeRect.bottom;
+    setPlacement(roomAbove < needed && roomBelow > roomAbove ? 'bottom' : 'top');
+
+    const margin = 8;
+    const center = nodeRect.left + nodeRect.width / 2;
+    const left = center - tbRect.width / 2;
+    const right = center + tbRect.width / 2;
+    let shift = 0;
+    if (left < paneRect.left + margin) shift = paneRect.left + margin - left;
+    else if (right > paneRect.right - margin) shift = paneRect.right - margin - right;
+    // The toolbar lives inside the zoomed viewport, so convert screen px to node px.
+    setShiftX(Math.round(shift / zoom));
+  }, [showToolbar, transform, nodePosition, draft, data.text, data.fontSize, data.fontFamily, data.bold]);
+
+  // Open a menu downward when there isn't room for it above the toolbar.
+  useLayoutEffect(() => {
+    if (!openMenu) return;
+    if (placement === 'bottom') { setMenuDown(true); return; }
+    const tb = toolbarRef.current;
+    const pane = tb?.closest('.react-flow');
+    const menu = tb?.querySelector('.text-node__tb-menu');
+    if (!tb || !pane || !menu) return;
+    const roomAbove = tb.getBoundingClientRect().top - pane.getBoundingClientRect().top;
+    setMenuDown(roomAbove < menu.getBoundingClientRect().height + 16);
+  }, [openMenu, placement]);
+
+  const update = (patch: Partial<TextNodeData>) => updateNodeData(id, patch);
+  const toggleMenu = (menu: Menu) => setOpenMenu((m) => (m === menu ? null : menu));
 
   const startEdit = (e: React.MouseEvent) => {
     if (presentationMode) return;
     e.stopPropagation();
-    setDraft(data.text);
-    setEditing(true);
+    startEditingText(id);
   };
 
+  /** Saves what was typed and leaves edit mode. A text left empty is removed. */
   const commit = () => {
+    if (committedRef.current) return;
+    committedRef.current = true;
     const trimmed = draft.trim();
-    if (trimmed) update({ text: trimmed });
-    setEditing(false);
+    if (trimmed) {
+      if (trimmed !== data.text) update({ text: trimmed });
+    } else {
+      deleteElements({ nodes: [{ id }] });
+    }
+    stopEditingText();
   };
 
   const resolvedFont = data.fontFamily === 'jetbrains'
@@ -59,6 +189,7 @@ export function TextNodeComponent({ id, data, selected, width }: NodeProps<TextN
     fontWeight: data.bold ? '700' : '400',
     fontStyle: data.italic ? 'italic' : 'normal',
     textDecoration: data.underline ? 'underline' : 'none',
+    textAlign: align,
     color: data.color,
     fontFamily: resolvedFont,
     whiteSpace: isResized ? 'pre-wrap' : 'pre',
@@ -78,65 +209,154 @@ export function TextNodeComponent({ id, data, selected, width }: NodeProps<TextN
         lineStyle={{ borderColor: '#94a3b8', borderWidth: 1, borderStyle: 'dashed' }}
       />
 
-      <div className={`text-node${selected ? ' text-node--selected' : ''}${isResized ? ' text-node--resized' : ''}`}>
+      <div ref={nodeElRef} className={`text-node${selected ? ' text-node--selected' : ''}${isResized ? ' text-node--resized' : ''}`}>
 
-        {selected && !editing && !presentationMode && (
-          <div className="text-node__toolbar nodrag nopan">
+        {showToolbar && (
+          <div
+            ref={toolbarRef}
+            className={`text-node__toolbar nodrag nopan${placement === 'bottom' ? ' text-node__toolbar--bottom' : ''}${menuDown ? ' text-node__toolbar--menu-down' : ''}`}
+            style={{ '--tb-shift': `${shiftX}px` } as React.CSSProperties}
+            onDoubleClick={(e) => e.stopPropagation()}
+          >
+            {/* Quick style */}
+            <div className="text-node__tb-menu-wrap">
+              <button
+                type="button"
+                className={`text-node__tb-select${openMenu === 'style' ? ' text-node__tb-select--open' : ''}`}
+                onMouseDown={keepFocus(() => toggleMenu('style'))}
+                title="Estilo de texto"
+                aria-haspopup="menu"
+                aria-expanded={openMenu === 'style'}
+              >
+                {activeStyle?.name ?? 'Personalizado'}
+                <span className="text-node__tb-chev" aria-hidden>▾</span>
+              </button>
+              {openMenu === 'style' && (
+                <div className="text-node__tb-menu" role="menu">
+                  {TEXT_STYLES.map((s) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={activeStyle?.id === s.id}
+                      className={`text-node__tb-menu-item${activeStyle?.id === s.id ? ' text-node__tb-menu-item--active' : ''}`}
+                      onMouseDown={keepFocus(() => { update(s.patch); setOpenMenu(null); })}
+                    >
+                      <span style={{
+                        fontSize: Math.min(s.patch.fontSize, 18),
+                        fontWeight: s.patch.bold ? 700 : 400,
+                        fontFamily: s.patch.fontFamily === 'jetbrains' ? "'JetBrains Mono', monospace" : undefined,
+                      }}>{s.name}</span>
+                      <span className="text-node__tb-menu-hint">{s.patch.fontSize}px</span>
+                    </button>
+                  ))}
+                  <div className="text-node__tb-menu-sep" />
+                  <div className="text-node__tb-menu-label">Personalizado</div>
+                  <div className="text-node__tb-menu-row">
+                    {(['inter', 'jetbrains'] as const).map((f) => (
+                      <button
+                        key={f}
+                        type="button"
+                        className={`text-node__tb-chip${(data.fontFamily ?? 'inter') === f ? ' text-node__tb-chip--active' : ''}`}
+                        onMouseDown={keepFocus(() => update({ fontFamily: f }))}
+                        style={{ fontFamily: f === 'jetbrains' ? "'JetBrains Mono', monospace" : undefined }}
+                      >{f === 'inter' ? 'Inter' : 'Mono'}</button>
+                    ))}
+                  </div>
+                  <div className="text-node__tb-menu-sizes">
+                    {FONT_SIZES.map((size) => (
+                      <button
+                        key={size}
+                        type="button"
+                        className={`text-node__tb-chip${data.fontSize === size ? ' text-node__tb-chip--active' : ''}`}
+                        onMouseDown={keepFocus(() => update({ fontSize: size }))}
+                        title={`${size}px`}
+                      >{size}</button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="text-node__tb-sep" />
+
             <button
+              type="button"
               className={`text-node__tb-btn${data.bold ? ' text-node__tb-btn--active' : ''}`}
-              onMouseDown={(e) => { e.preventDefault(); update({ bold: !data.bold }); }}
+              onMouseDown={keepFocus(() => update({ bold: !data.bold }))}
               title="Negrita"
             ><strong>B</strong></button>
             <button
+              type="button"
               className={`text-node__tb-btn${data.italic ? ' text-node__tb-btn--active' : ''}`}
-              onMouseDown={(e) => { e.preventDefault(); update({ italic: !data.italic }); }}
+              onMouseDown={keepFocus(() => update({ italic: !data.italic }))}
               title="Cursiva"
             ><em>I</em></button>
             <button
+              type="button"
               className={`text-node__tb-btn${data.underline ? ' text-node__tb-btn--active' : ''}`}
-              onMouseDown={(e) => { e.preventDefault(); update({ underline: !data.underline }); }}
+              onMouseDown={keepFocus(() => update({ underline: !data.underline }))}
               title="Subrayado"
             ><span style={{ textDecoration: 'underline' }}>U</span></button>
 
             <div className="text-node__tb-sep" />
 
-            <select
-              className="text-node__tb-size"
-              value={data.fontFamily ?? 'inter'}
-              onChange={(e) => update({ fontFamily: e.target.value as 'inter' | 'jetbrains' })}
-              title="Fuente"
-            >
-              <option value="inter">Inter</option>
-              <option value="jetbrains">JetBrains Mono</option>
-            </select>
+            <div className="text-node__tb-seg" role="group" aria-label="Alineación">
+              {ALIGNS.map((a) => (
+                <button
+                  key={a.value}
+                  type="button"
+                  className={`text-node__tb-btn text-node__tb-btn--seg${align === a.value ? ' text-node__tb-btn--active' : ''}`}
+                  onMouseDown={keepFocus(() => update({ align: a.value }))}
+                  title={a.title}
+                  aria-pressed={align === a.value}
+                >
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+                    <path d={a.path} />
+                  </svg>
+                </button>
+              ))}
+            </div>
 
             <div className="text-node__tb-sep" />
 
-            <select
-              className="text-node__tb-size"
-              value={data.fontSize}
-              onChange={(e) => update({ fontSize: Number(e.target.value) })}
-            >
-              {FONT_SIZES.map((s) => <option key={s} value={s}>{s}px</option>)}
-            </select>
-
-            <div className="text-node__tb-sep" />
-
-            {TB_COLORS.map((c) => (
+            {/* Color */}
+            <div className="text-node__tb-menu-wrap">
               <button
-                key={c}
-                className={`text-node__tb-color${data.color === c ? ' text-node__tb-color--active' : ''}`}
-                style={{ background: c }}
-                onMouseDown={(e) => { e.preventDefault(); update({ color: c }); }}
-                title={c}
-              />
-            ))}
+                type="button"
+                className={`text-node__tb-swatch-btn${openMenu === 'color' ? ' text-node__tb-select--open' : ''}`}
+                onMouseDown={keepFocus(() => toggleMenu('color'))}
+                title={`Color: ${activeColor?.name ?? data.color}`}
+                aria-haspopup="menu"
+                aria-expanded={openMenu === 'color'}
+              >
+                <span className="text-node__tb-color text-node__tb-color--active" style={{ background: data.color }} />
+                <span className="text-node__tb-chev" aria-hidden>▾</span>
+              </button>
+              {openMenu === 'color' && (
+                <div className="text-node__tb-menu text-node__tb-menu--colors" role="menu">
+                  {TEXT_COLORS.map((c) => (
+                    <button
+                      key={c.value}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={data.color === c.value}
+                      className={`text-node__tb-menu-item${data.color === c.value ? ' text-node__tb-menu-item--active' : ''}`}
+                      onMouseDown={keepFocus(() => { update({ color: c.value }); setOpenMenu(null); })}
+                    >
+                      <span className="text-node__tb-color" style={{ background: c.value }} />
+                      {c.name}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         )}
 
         {editing && !isResized && (
           <span ref={sizerRef} className="text-node__sizer" style={textStyle} aria-hidden="true">
-            {widestLine || ' '}
+            {widestLine || 'Escribe aquí…'}
           </span>
         )}
 
@@ -146,11 +366,15 @@ export function TextNodeComponent({ id, data, selected, width }: NodeProps<TextN
             className="text-node__input"
             style={textStyle}
             value={draft}
+            placeholder="Escribe aquí…"
             onChange={(e) => { setDraft(e.target.value); autoHeight(e.target); }}
             onBlur={commit}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); commit(); }
-              if (e.key === 'Escape') { e.preventDefault(); setEditing(false); }
+              // Enter = new line (textarea default). Ctrl/Cmd+Enter or Esc = save and finish.
+              if ((e.key === 'Enter' && (e.ctrlKey || e.metaKey)) || e.key === 'Escape') {
+                e.preventDefault();
+                commit();
+              }
             }}
           />
         ) : (
@@ -159,7 +383,7 @@ export function TextNodeComponent({ id, data, selected, width }: NodeProps<TextN
             style={data.text ? textStyle : undefined}
             onDoubleClick={startEdit}
           >
-            {data.text || 'Doble clic para escribir...'}
+            {data.text || 'Doble clic para escribir…'}
           </span>
         )}
       </div>

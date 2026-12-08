@@ -166,6 +166,8 @@ export interface TextNodeData extends Record<string, unknown> {
   fontSize: number;
   color: string;
   fontFamily: 'inter' | 'jetbrains';
+  /** Missing on texts created before alignment existed — treated as 'left'. */
+  align?: 'left' | 'center' | 'right';
 }
 export type TextNode = Node<TextNodeData, 'textNode'>;
 
