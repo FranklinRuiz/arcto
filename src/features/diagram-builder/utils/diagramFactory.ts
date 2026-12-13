@@ -1,6 +1,6 @@
 import { MarkerType, type XYPosition } from '@xyflow/react';
 import { C4_BOUNDARY_SIZE, C4_GREY, getC4NodeSize } from '../constants/c4.constants';
-import { NODE_KINDS, type AnnotationNode, type C4BoundaryNode, type C4Node, type C4TitleNode, type C4PaletteEntry, type EdgeFormData, type GroupNode, type IconNode, type LabelNode, type NodeFormData, type NodeKind, type PaletteItem, type SoftwareEdge, type SoftwareNode, type SoftwareNodeData } from '../types/diagram.types';
+import { NODE_KINDS, type AnnotationNode, type C4BoundaryNode, type C4Node, type C4TitleNode, type C4PaletteEntry, type EdgeFormData, type GroupNode, type IconNode, type InfographicCardOptions, type LabelNode, type NodeFormData, type NodeKind, type PaletteItem, type SoftwareEdge, type SoftwareNode, type SoftwareNodeData } from '../types/diagram.types';
 
 /**
  * Collision-safe unique id. `crypto.randomUUID` only exists in secure contexts
@@ -16,15 +16,22 @@ function isNodeKind(value: unknown): value is NodeKind {
   return Object.values(NODE_KINDS).includes(value as NodeKind);
 }
 
+/** Infographic card options, leaving out the ones that were never set. */
+function pickCardOptions({ tint, layout, textSize }: InfographicCardOptions): InfographicCardOptions {
+  return { ...(tint && { tint }), ...(layout && { layout }), ...(textSize && { textSize }) };
+}
+
 export function normalizeNodeData(data: Partial<SoftwareNodeData> = {}): SoftwareNodeData {
   const kind = isNodeKind(data.kind) ? data.kind : NODE_KINDS.BACKEND;
 
   return {
     label: data.label?.trim() || 'Componente sin nombre',
-    subtitle: data.subtitle?.trim() || 'Sin tecnología definida',
+    // An empty subtitle is a valid choice (it hides the line); only a missing one gets the placeholder.
+    subtitle: data.subtitle?.trim() ?? 'Sin tecnología definida',
     description: data.description?.trim() || 'Sin descripción registrada.',
     kind,
     icon: kind,
+    ...pickCardOptions(data),
   };
 }
 
@@ -289,6 +296,7 @@ export function buildNodeFormFromNode(node: SoftwareNode | null): NodeFormData {
     subtitle: node?.data?.subtitle || '',
     description: node?.data?.description || '',
     kind: node?.data?.kind || NODE_KINDS.BACKEND,
+    ...pickCardOptions(node?.data ?? {}),
   };
 }
 

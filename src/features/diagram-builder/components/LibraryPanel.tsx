@@ -57,7 +57,7 @@ const FILTER_GROUPS: Record<FilterKey, string[]> = {
   ai:           ['Inteligencia Artificial'],
   services:     ['Servicios', 'Actores', 'Presentación', 'Arquitectura'],
   data:         ['Datos'],
-  infra:        ['Infraestructura', 'DevOps'],
+  infra:        ['Infraestructura', 'DevOps', 'Kubernetes'],
   integration:  ['Integración'],
   observability: ['Observabilidad'],
   security:     ['Seguridad', 'Riesgo y Cumplimiento'],

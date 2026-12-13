@@ -1,6 +1,6 @@
 # Arcto — Architecture Diagrams
 
-> Herramienta web open source para diseñar diagramas de arquitectura de software de forma visual e interactiva, incluidos diagramas con el modelo C4.
+> Herramienta web open source para diseñar diagramas de arquitectura de software de forma visual e interactiva, incluidos diagramas con el modelo C4 e infografías.
 
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white)](https://react.dev)
@@ -20,6 +20,7 @@
 - [¿Qué es Arcto?](#qué-es-arcto)
 - [Características](#características)
   - [Diagramas C4](#diagramas-c4)
+  - [Infografías y temas](#infografías-y-temas)
 - [Stack](#stack)
 - [Desarrollo local](#desarrollo-local)
 - [Estructura del proyecto](#estructura-del-proyecto)
@@ -31,28 +32,34 @@
 
 ## ¿Qué es Arcto?
 
-Arcto es un editor de diagramas de arquitectura que corre completamente en el navegador — sin backend, sin cuenta, sin instalación. Diseña la arquitectura de tu sistema arrastrando componentes al lienzo, conectándolos y exportando el resultado como JSON o imagen para compartirlo con tu equipo.
+Arcto es un editor de diagramas de arquitectura que corre completamente en el navegador — sin backend, sin cuenta, sin instalación. Diseña la arquitectura de tu sistema arrastrando componentes al lienzo, conectándolos y exportando el resultado como archivo `.arcto` o imagen para compartirlo con tu equipo.
 
 También puedes dibujar los seis diagramas del [modelo C4](https://c4model.com/diagrams) (System Context, Container, Component, System Landscape, Dynamic y Deployment) con la misma notación que usa su documentación.
+
+Y si el diagrama es para explicar o presentar, cámbialo al estilo **Infografía** y elige uno de sus tres temas: Cómic, Corporativo u Oscuro.
 
 ---
 
 ## Características
 
 ### Paleta de elementos
-45 componentes organizados en 9 grupos que cubren los bloques de una arquitectura moderna, de punta a punta:
+95 componentes organizados en 13 grupos que cubren los bloques de una arquitectura moderna, de punta a punta:
 
 | Grupo | Elementos |
 |---|---|
-| Actores | Usuario, Sistema Externo |
-| Presentación | Frontend Web, App Móvil |
-| Servicios | API Gateway, Microservicio, Worker / Job |
-| Datos | Base de Datos, Caché, Message Queue, Vector DB |
-| Infraestructura | Cloud, On-Premise, Mainframe, Kubernetes, Contenedor, Load Balancer, CDN, Object Storage, File Storage |
-| Integración | Event Bus, Pub/Sub, Webhook, ETL, Service Mesh |
-| Observabilidad | Logging, Métricas, Monitoring, Tracing, Alerting |
-| Seguridad | WAF, IAM, OAuth2, Key Vault, Secrets, API Security |
-| Inteligencia Artificial | AI Model, AI Agent, MCP Server, AI Tool, Prompt Template, Knowledge Base, RAG Pipeline, Guardrails, AI Workflow |
+| Actores | Usuario, Sistema Externo, Administrador |
+| Presentación | Frontend Web, App Móvil, Web App, CLI, ATM, POS |
+| Servicios | API Gateway, Microservicio, Worker / Job, GraphQL API, Serverless, Scheduler, Batch |
+| Datos | Base de Datos, Caché, Message Queue, Vector Store, Time Series DB, Data Warehouse, Data Lake, Search Engine, BI / Reporting |
+| Infraestructura | Servicio Cloud, On-Premise, Mainframe / Host, Kubernetes, Contenedor, Load Balancer, CDN, Object Storage, File Storage, Internet, DNS, Reverse Proxy, Router, Switch, VPN, Virtual Machine, Auto Scaling |
+| Integración | Event Bus, Pub/Sub, Webhook, ETL / Pipeline, Service Mesh, Streaming, ESB, iPaaS, Email / SMTP, Red de pagos |
+| Observabilidad | Logging, Métricas, Monitoring, Tracing, Alerting, APM, Dashboard |
+| Seguridad | Seguridad / WAF, IAM, OAuth2 / OIDC, Key Vault, Secrets Manager, API Security, HSM |
+| Inteligencia Artificial | Modelo IA / LLM, Agente IA, MCP Server, Tool / Función, Prompt Template, Knowledge Base, RAG Pipeline, Guardrails, AI Workflow, Embeddings |
+| Arquitectura | Capa Arquitectónica, Banco / Entidad Financiera |
+| DevOps | CI/CD Pipeline, Artifact Registry, IaC |
+| Kubernetes | API / Servidor API, etcd, Docker, Nodo / Servidor, Registro de imágenes, Red, Dirección IP, Detener, Limpieza, Eliminar contenedor, Liberar volumen, Limpiar red |
+| Riesgo y Cumplimiento | Tokenización, Motor de Riesgo |
 
 Además: **contenedores de dominio** (para agrupar y delimitar zonas/capas del diagrama) y **anotaciones** (texto libre, etiquetas).
 
@@ -78,10 +85,42 @@ Diagramas de ejemplo listos para **Importar**:
 - [`docs/examples/c4-container-diagram.json`](docs/examples/c4-container-diagram.json): Container View del Internet Banking System
 - [`docs/examples/c4-component-diagram.json`](docs/examples/c4-component-diagram.json): Component View del Backend
 
+### Infografías y temas
+Todo diagrama puede verse en dos estilos, que se cambian desde la barra superior: **Clásico** (tarjetas técnicas) e **Infografía** (tarjetas con icono de color, grupos con fondo y conectores con etiqueta). Dentro de Infografía hay tres temas:
+
+| Tema | Aspecto | Ideal para |
+|---|---|---|
+| **Cómic** | Letra tipo cómic, colores pastel, cuadrícula y conectores punteados | Redes y material didáctico |
+| **Corporativo** | Letra limpia, fondo blanco, colores sobrios y conectores sólidos | Comités y documentos |
+| **Oscuro** | Letra limpia, fondo azul noche y colores vivos | Presentaciones en pantalla |
+
+![Infografía de un pago con billetera móvil en el tema Cómic](docs/infografia-comic.png)
+
+<details>
+<summary>El mismo diagrama en los temas Corporativo y Oscuro</summary>
+
+![La misma infografía en el tema Corporativo](docs/infografia-corporativo.png)
+
+![La misma infografía en el tema Oscuro](docs/infografia-oscuro.png)
+
+</details>
+
+- **Tarjetas:** color del círculo, disposición (horizontal, vertical o solo icono), tres tamaños de texto, subtítulo opcional y redimensión libre.
+- **Grupos y etiquetas:** ocho colores de fondo que cada tema adapta a su paleta.
+- **Conectores:** en ángulo, rectos o curvos. La etiqueta se arrastra para moverla y se edita con doble clic.
+- El estilo y el tema **se guardan con el diagrama**, se pueden deshacer y se respetan al exportar el PNG. Los colores personalizados no cambian con el tema.
+
+**Plantilla incluida:** menú **⋯ → Plantilla: Pod de Kubernetes**, una infografía editable del ciclo de vida de un Pod.
+
+Infografías de ejemplo listas para **Importar**:
+
+- [`docs/examples/como-funciona-mcp.arcto`](docs/examples/como-funciona-mcp.arcto): cómo funciona un servidor MCP y cómo crear el tuyo
+- [`docs/examples/pago-billetera-movil.arcto`](docs/examples/pago-billetera-movil.arcto): pago con billetera móvil, del QR al comprobante
+
 ### Lienzo interactivo
 - Arrastrar y soltar elementos desde la paleta
 - **16 puntos de conexión** por nodo, visibles al pasar el cursor con animación
-- Conexiones `smoothstep` con etiqueta editable — el protocolo se **sugiere automáticamente** según el tipo de nodo origen/destino (p. ej. Backend → Base de Datos sugiere `JDBC`) y siempre es editable con doble clic
+- Conexiones en ángulo, rectas o curvas, con etiqueta editable — el protocolo se **sugiere automáticamente** según el tipo de nodo origen/destino (p. ej. Backend → Base de Datos sugiere `JDBC`) y siempre es editable con doble clic
 - Selección con un clic: abre el panel de propiedades del nodo o conexión en el sidebar
 - **Contenedores redimensionables desde cualquier borde** (no solo las esquinas), con alineación de título configurable (izquierda / centro / derecha)
 - **Modo presentación**: bloquea la edición del lienzo (arrastrar, redimensionar, conectar, borrar) y, al hacer clic en un nodo, anima el flujo de datos **hacia adelante** por sus conexiones salientes — el nodo origen brilla de forma continua y cada nodo destino destella justo al recibir la señal, simulando una petición viajando de un componente a otro. Ideal para demos.
@@ -90,9 +129,9 @@ Diagramas de ejemplo listos para **Importar**:
 - Controles de zoom y fondo de cuadrícula
 
 ### Texto libre
-- Nodos de anotación editables directamente en el lienzo
-- Formato: negrita, cursiva, subrayado, tamaño (12–32 px) y 8 colores
-- Panel de formato en el sidebar al seleccionar el nodo
+- Doble clic en una zona vacía del lienzo para escribir directamente
+- Barra de formato flotante sobre el texto: estilos rápidos (Título, Subtítulo, Nota, Código), tamaño (10–48 px), negrita, cursiva, subrayado, alineación y 9 colores
+- **Resaltado** de color e **icono** junto al texto, útiles para títulos de infografías
 
 ### Edición
 - Panel de propiedades en el sidebar: nombre, subtítulo, tipo de componente con icono en tiempo real
@@ -101,14 +140,17 @@ Diagramas de ejemplo listos para **Importar**:
 
 ### Persistencia y historial
 - **Guardado automático** en `localStorage` — el diagrama sobrevive a recargas
-- **Deshacer** con `Ctrl+Z` / `Cmd+Z` — hasta 60 pasos
-- **Importar / Exportar** como JSON (para compartir o hacer backup) o como imagen PNG
+- **Deshacer** con `Ctrl+Z` / `Cmd+Z` y **rehacer** con `Ctrl+Y` / `Ctrl+Shift+Z` — hasta 60 pasos
+- **Exportar** como archivo `.arcto` (para compartir o hacer backup) o como imagen PNG
+- **Importar** archivos `.arcto` o `.json`
 
 ### Barra de herramientas
-- Deshacer (`Ctrl+Z`) y eliminar selección (`Supr`)
+- Deshacer (`Ctrl+Z`), rehacer (`Ctrl+Y`) y eliminar selección (`Supr`)
 - Alinear nodos seleccionados horizontal o verticalmente (2+ nodos)
 - Alternar el panel de elementos
-- Importar / exportar el diagrama (JSON o PNG)
+- Importar / exportar el diagrama (`.arcto` o PNG)
+- Cambiar entre los estilos **Clásico** e **Infografía**, y el tema de esta última
+- Cargar la plantilla de infografía (con confirmación)
 - Limpiar el lienzo (con confirmación)
 - Cambiar el tamaño de vista de los nodos (S / M / L)
 - Alternar el **modo presentación**
@@ -124,7 +166,8 @@ Diagramas de ejemplo listos para **Importar**:
 | Build | Vite |
 | Diagramas | @xyflow/react v12 |
 | Tests | Vitest |
-| Estilos | CSS puro (sin Tailwind ni librerías de iconos externas) |
+| Estilos | CSS puro (sin Tailwind) |
+| Iconos | SVG propios para los elementos; lucide-react para la interfaz |
 
 ---
 
@@ -163,35 +206,47 @@ src/
 │   └── diagram-builder/
 │       ├── components/
 │       │   ├── c4/C4ShapeSvg.tsx        # formas C4 (persona, cilindro, navegador…)
-│       │   ├── icons/DiagramIcons.tsx   # todos los SVG del proyecto
+│       │   ├── icons/
+│       │   │   ├── DiagramIcons.tsx     # mapa de iconos por tipo de elemento
+│       │   │   ├── InfographicIcons.tsx # iconos propios del estilo Infografía
+│       │   │   └── SystemDesignIcons.tsx
 │       │   ├── AnnotationNode.tsx
 │       │   ├── AppToolbar.tsx
 │       │   ├── C4BoundaryNode.tsx       # límites, nodos de despliegue y grupos C4
 │       │   ├── C4Node.tsx               # elementos C4
+│       │   ├── C4TitleNode.tsx
 │       │   ├── DiagramCanvas.tsx
 │       │   ├── EdgeEditContext.ts
 │       │   ├── GroupNode.tsx            # contenedores de dominio
 │       │   ├── IconNode.tsx
+│       │   ├── InfographicThemeContext.ts
 │       │   ├── InlineEditableEdge.tsx   # conexiones + edición inline
 │       │   ├── LabelNode.tsx
 │       │   ├── LibraryPanel.tsx         # paleta de elementos
 │       │   ├── PalettePanel.tsx         # panel de propiedades (sidebar)
+│       │   ├── ScenePanel.tsx
 │       │   ├── Sidebar.tsx
 │       │   ├── SoftwareNode.tsx
 │       │   └── TextNode.tsx
 │       ├── constants/
 │       │   ├── c4.constants.ts          # paleta y colores C4
-│       │   └── diagram.constants.ts
+│       │   ├── diagram.constants.ts
+│       │   ├── infographic.constants.ts # temas: colores, letra y conectores
+│       │   └── podLifecycle.template.ts # plantilla del Pod de Kubernetes
 │       ├── hooks/useDiagramBuilder.ts   # lógica central del editor
 │       ├── pages/DiagramBuilderPage.tsx
 │       ├── types/diagram.types.ts
 │       ├── utils/
 │       │   ├── diagramFactory.ts        # creación de nodos/edges + inferencia de protocolo
-│       │   └── diagramValidation.ts
+│       │   ├── diagramValidation.ts
+│       │   └── pngBackground.ts         # fondo del PNG en Infografía
 │       └── __tests__/
 │           ├── c4.test.ts
 │           ├── diagramFactory.test.ts
-│           └── diagramValidation.test.ts
+│           ├── diagramValidation.test.ts
+│           ├── icons.test.ts
+│           ├── infographicThemes.test.ts
+│           └── podLifecycleTemplate.test.ts
 └── styles/index.css
 ```
 

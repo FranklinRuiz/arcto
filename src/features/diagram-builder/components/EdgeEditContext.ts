@@ -20,6 +20,9 @@ export interface EdgeEditContextValue {
   editingTextNodeId: string | null;
   startEditingText: (nodeId: string) => void;
   stopEditingText: () => void;
+  startEditingEdge: (edgeId: string) => void;
+  /** True when the diagram uses the "Infografía" visual style. */
+  infographic: boolean;
 }
 
 const EMPTY_SET: ReadonlySet<string> = new Set();
@@ -37,4 +40,6 @@ export const EdgeEditContext = createContext<EdgeEditContextValue>({
   editingTextNodeId: null,
   startEditingText: () => {},
   stopEditingText: () => {},
+  startEditingEdge: () => {},
+  infographic: false,
 });

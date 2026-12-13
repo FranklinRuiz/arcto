@@ -109,6 +109,19 @@ export const KIND_CATEGORY: Record<NodeKind, NodeCategory> = {
   [NODE_KINDS.CICD]:                 'compute',
   [NODE_KINDS.ARTIFACT_REGISTRY]:    'compute',
   [NODE_KINDS.IAC]:                  'compute',
+  // Kubernetes y ciclo de vida
+  [NODE_KINDS.API]:                  'compute',
+  [NODE_KINDS.ETCD]:                 'data',
+  [NODE_KINDS.DOCKER]:               'compute',
+  [NODE_KINDS.SERVER_NODE]:          'compute',
+  [NODE_KINDS.IMAGE_REGISTRY]:       'compute',
+  [NODE_KINDS.NETWORK]:              'compute',
+  [NODE_KINDS.IP_ADDRESS]:           'compute',
+  [NODE_KINDS.STOP]:                 'security',
+  [NODE_KINDS.CLEANUP]:              'compute',
+  [NODE_KINDS.REMOVE_CONTAINER]:     'compute',
+  [NODE_KINDS.RELEASE_VOLUME]:       'data',
+  [NODE_KINDS.NETWORK_CLEANUP]:      'compute',
 };
 
 export function getKindStyle(kind: NodeKind): { bg: string; color: string; border: string } {
@@ -631,6 +644,79 @@ export const PALETTE: PaletteItem[] = [
     subtitle: 'Terraform · Pulumi',
     description: 'Infraestructura definida como código y aplicada de forma automática.',
   },
+  // Kubernetes y ciclo de vida
+  {
+    type: NODE_KINDS.API,
+    label: 'API / Servidor API',
+    subtitle: 'REST · HTTP',
+    description: 'Servidor que expone una API y recibe las peticiones.',
+  },
+  {
+    type: NODE_KINDS.ETCD,
+    label: 'etcd',
+    subtitle: 'Clave-valor · K8s',
+    description: 'Almacén clave-valor distribuido donde Kubernetes guarda el estado del clúster.',
+  },
+  {
+    type: NODE_KINDS.DOCKER,
+    label: 'Docker',
+    subtitle: 'Contenedor Docker',
+    description: 'Contenedor en ejecución sobre el motor de Docker.',
+  },
+  {
+    type: NODE_KINDS.SERVER_NODE,
+    label: 'Nodo / Servidor',
+    subtitle: 'Worker node',
+    description: 'Máquina del clúster donde se ejecutan las cargas de trabajo.',
+  },
+  {
+    type: NODE_KINDS.IMAGE_REGISTRY,
+    label: 'Registro de imágenes',
+    subtitle: 'Docker Hub · ECR',
+    description: 'Repositorio desde el que se descargan las imágenes de contenedor.',
+  },
+  {
+    type: NODE_KINDS.NETWORK,
+    label: 'Red',
+    subtitle: 'Namespace · Interfaz',
+    description: 'Red, espacio de nombres o interfaz de red.',
+  },
+  {
+    type: NODE_KINDS.IP_ADDRESS,
+    label: 'Dirección IP',
+    subtitle: 'Asignación IP',
+    description: 'Dirección IP asignada a un pod, servicio o servidor.',
+  },
+  {
+    type: NODE_KINDS.STOP,
+    label: 'Detener',
+    subtitle: 'Terminación',
+    description: 'Finalización de un proceso, pod o servicio.',
+  },
+  {
+    type: NODE_KINDS.CLEANUP,
+    label: 'Limpieza',
+    subtitle: 'Liberar recursos',
+    description: 'Limpieza de los recursos que ya no se usan.',
+  },
+  {
+    type: NODE_KINDS.REMOVE_CONTAINER,
+    label: 'Eliminar contenedor',
+    subtitle: 'Limpieza',
+    description: 'Eliminación de contenedores detenidos.',
+  },
+  {
+    type: NODE_KINDS.RELEASE_VOLUME,
+    label: 'Liberar volumen',
+    subtitle: 'Almacenamiento',
+    description: 'Desmontaje y liberación de volúmenes.',
+  },
+  {
+    type: NODE_KINDS.NETWORK_CLEANUP,
+    label: 'Limpiar red',
+    subtitle: 'Interfaz de red',
+    description: 'Eliminación de la interfaz y la configuración de red.',
+  },
 ];
 
 const paletteMap = new Map(PALETTE.map((p) => [p.type, p]));
@@ -680,6 +766,10 @@ export const PALETTE_GROUPS: PaletteGroup[] = [
   {
     label: 'DevOps',
     items: [pick('CICD'), pick('ARTIFACT_REGISTRY'), pick('IAC')],
+  },
+  {
+    label: 'Kubernetes',
+    items: [pick('API'), pick('ETCD'), pick('DOCKER'), pick('SERVER_NODE'), pick('IMAGE_REGISTRY'), pick('NETWORK'), pick('IP_ADDRESS'), pick('STOP'), pick('CLEANUP'), pick('REMOVE_CONTAINER'), pick('RELEASE_VOLUME'), pick('NETWORK_CLEANUP')],
   },
   {
     label: 'Riesgo y Cumplimiento',

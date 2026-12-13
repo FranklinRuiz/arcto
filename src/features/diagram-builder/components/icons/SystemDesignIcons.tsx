@@ -30,7 +30,7 @@ function AdminGlyph({ size }: IconProps) {
     <GlyphBase size={size}>
       <ellipse cx="24.05" cy="18.56" rx="8.23" ry="8.23" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="7.58,47.84 7.99,44.17 9.21,40.69 11.18,37.57 13.78,34.97 16.9,33 20.38,31.78 24.05,31.37 27.72,31.78 31.2,33 34.32,34.97 36.92,37.57 38.89,40.69 40.11,44.17 40.52,47.84" fill="none" stroke="currentColor" strokeWidth="2.8" />
-      <polygon points="44.18,29.54 52.41,33.16 52.41,39.2 52.37,40.16 52.25,41.1 52.04,41.98 51.75,42.85 51.36,43.68 50.91,44.47 50.36,45.24 49.72,45.97 49.01,46.67 48.22,47.34 47.33,47.97 46.37,48.57 45.31,49.14 44.18,49.67 43.05,49.14 41.99,48.57 41.03,47.97 40.14,47.34 39.35,46.67 38.64,45.97 38,45.24 37.45,44.47 37,43.68 36.61,42.85 36.32,41.98 36.11,41.1 35.99,40.16 35.95,39.2 35.95,33.16" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <polygon points="44.18,29.54 52.41,33.16 52.41,39.2 52.37,40.16 52.25,41.1 52.04,41.98 51.75,42.85 51.36,43.68 50.91,44.47 50.36,45.24 49.72,45.97 49.01,46.67 48.22,47.34 47.33,47.97 46.37,48.57 45.31,49.14 44.18,49.67 43.05,49.14 41.99,48.57 41.03,47.97 40.14,47.34 39.35,46.67 38.64,45.97 38,45.24 37.45,44.47 37,43.68 36.61,42.85 36.32,41.98 36.11,41.1 35.99,40.16 35.95,39.2 35.95,33.16" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="39.61,39.61 43.27,43.27 48.76,35.95" fill="none" stroke="currentColor" strokeWidth="2.8" />
     </GlyphBase>
   );
@@ -51,7 +51,7 @@ function MobileGlyph({ size }: IconProps) {
 function AtmGlyph({ size }: IconProps) {
   return (
     <GlyphBase size={size}>
-      <rect x="11.58" y="6.06" width="36.84" height="47.89" rx="3.7" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <rect x="11.58" y="6.06" width="36.84" height="47.89" rx="3.7" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <rect x="17.11" y="11.58" width="25.79" height="14.73" rx="1.8" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="2.1" />
       <rect x="18.03" y="30.92" width="4.6" height="3.68" rx="0.9" fill="currentColor" stroke="currentColor" strokeWidth="1.4" />
       <rect x="24.47" y="30.92" width="4.6" height="3.68" rx="0.9" fill="currentColor" stroke="currentColor" strokeWidth="1.4" />
@@ -69,7 +69,7 @@ function AtmGlyph({ size }: IconProps) {
 function PosGlyph({ size }: IconProps) {
   return (
     <GlyphBase size={size}>
-      <rect x="11.48" y="13.24" width="26.46" height="40.57" rx="4.4" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <rect x="11.48" y="13.24" width="26.46" height="40.57" rx="4.4" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <rect x="15.89" y="18.54" width="17.64" height="9.7" rx="1.8" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="2.1" />
       <rect x="15.89" y="32.65" width="4.41" height="3.53" rx="0.88" fill="currentColor" stroke="currentColor" strokeWidth="1.4" />
       <rect x="22.5" y="32.65" width="4.41" height="3.53" rx="0.88" fill="currentColor" stroke="currentColor" strokeWidth="1.4" />
@@ -90,7 +90,7 @@ function PosGlyph({ size }: IconProps) {
 function FrontendGlyph({ size }: IconProps) {
   return (
     <GlyphBase size={size}>
-      <rect x="6.74" y="11.04" width="46.53" height="37.91" rx="3.4" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <rect x="6.74" y="11.04" width="46.53" height="37.91" rx="3.4" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="6.74,18.8 53.27,18.8" fill="none" stroke="currentColor" strokeWidth="2.1" />
       <ellipse cx="11.04" cy="14.92" rx="1.21" ry="1.21" fill="currentColor" stroke="currentColor" strokeWidth="1.4" />
       <ellipse cx="15.36" cy="14.92" rx="1.21" ry="1.21" fill="currentColor" stroke="currentColor" strokeWidth="1.4" />
@@ -109,7 +109,7 @@ function FrontendGlyph({ size }: IconProps) {
 function WebAppGlyph({ size }: IconProps) {
   return (
     <GlyphBase size={size}>
-      <rect x="7.17" y="10.68" width="45.66" height="38.63" rx="3.5" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <rect x="7.17" y="10.68" width="45.66" height="38.63" rx="3.5" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="7.17,18.59 52.83,18.59" fill="none" stroke="currentColor" strokeWidth="2.1" />
       <ellipse cx="11.56" cy="14.63" rx="1.23" ry="1.23" fill="currentColor" stroke="currentColor" strokeWidth="1.4" />
       <ellipse cx="15.95" cy="14.63" rx="1.23" ry="1.23" fill="currentColor" stroke="currentColor" strokeWidth="1.4" />
@@ -178,7 +178,7 @@ function OnpremiseGlyph({ size }: IconProps) {
       <rect x="37.5" y="16" width="5" height="5" rx="0.8" fill="currentColor" />
       <rect x="37.5" y="25" width="5" height="5" rx="0.8" fill="currentColor" />
       <rect x="37.5" y="34" width="5" height="5" rx="0.8" fill="currentColor" />
-      <rect x="25.5" y="43" width="9" height="9" rx="1" fill="#ffffff" stroke="currentColor" strokeWidth="2.1" />
+      <rect x="25.5" y="43" width="9" height="9" rx="1" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.1" />
       <polyline points="6,52 54,52" fill="none" stroke="currentColor" strokeWidth="2.8" />
     </GlyphBase>
   );
@@ -188,7 +188,7 @@ function OnpremiseGlyph({ size }: IconProps) {
 function PaymentNetworkGlyph({ size }: IconProps) {
   return (
     <GlyphBase size={size}>
-      <rect x="6.14" y="19.68" width="29.23" height="20.63" rx="3.4" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <rect x="6.14" y="19.68" width="29.23" height="20.63" rx="3.4" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="6.14,25.7 35.37,25.7" fill="none" stroke="currentColor" strokeWidth="2.8" />
       <rect x="10.44" y="32.58" width="6.88" height="3.44" rx="0.86" fill="currentColor" stroke="currentColor" strokeWidth="1.4" />
       <polyline points="35.37,30 47.41,14.52" fill="none" stroke="currentColor" strokeWidth="2.1" />
@@ -205,7 +205,7 @@ function PaymentNetworkGlyph({ size }: IconProps) {
 function DnsGlyph({ size }: IconProps) {
   return (
     <GlyphBase size={size}>
-      <ellipse cx="30.05" cy="15.52" rx="10.53" ry="10.53" fill="#ffffff" stroke="currentColor" strokeWidth="2.1" />
+      <ellipse cx="30.05" cy="15.52" rx="10.53" ry="10.53" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.1" />
       <ellipse cx="30.05" cy="15.52" rx="4.42" ry="10.53" fill="none" stroke="currentColor" strokeWidth="2.1" />
       <polyline points="19.52,15.52 40.58,15.52" fill="none" stroke="currentColor" strokeWidth="2.1" />
       <text x="30" y="43.16" fontSize="19" textAnchor="middle" dominantBaseline="central" fill="currentColor" stroke="none" fontWeight="700" fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace">DNS</text>
@@ -236,13 +236,13 @@ function LoadBalancerGlyph({ size }: IconProps) {
       <polyline points="30,21.22 30,28.24" fill="none" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="13.32,28.24 46.69,28.24" fill="none" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="13.32,28.24 13.32,37.02" fill="none" stroke="currentColor" strokeWidth="2.8" />
-      <rect x="7.17" y="37.02" width="12.29" height="12.29" rx="2.6" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <rect x="7.17" y="37.02" width="12.29" height="12.29" rx="2.6" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <ellipse cx="13.32" cy="43.16" rx="1.75" ry="1.75" fill="currentColor" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="30,28.24 30,37.02" fill="none" stroke="currentColor" strokeWidth="2.8" />
-      <rect x="23.85" y="37.02" width="12.29" height="12.29" rx="2.6" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <rect x="23.85" y="37.02" width="12.29" height="12.29" rx="2.6" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <ellipse cx="29.99" cy="43.16" rx="1.75" ry="1.75" fill="currentColor" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="46.68,28.24 46.68,37.02" fill="none" stroke="currentColor" strokeWidth="2.8" />
-      <rect x="40.54" y="37.02" width="12.29" height="12.29" rx="2.6" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <rect x="40.54" y="37.02" width="12.29" height="12.29" rx="2.6" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <ellipse cx="46.69" cy="43.16" rx="1.75" ry="1.75" fill="currentColor" stroke="currentColor" strokeWidth="2.8" />
     </GlyphBase>
   );
@@ -270,13 +270,13 @@ function GatewayGlyph({ size }: IconProps) {
       <polyline points="26.4,30 32,30" fill="none" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="32,14.8 32,45.2" fill="none" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="32,14.8 40,14.8" fill="none" stroke="currentColor" strokeWidth="2.8" />
-      <rect x="40" y="9.2" width="11.2" height="11.2" rx="2.4" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <rect x="40" y="9.2" width="11.2" height="11.2" rx="2.4" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <ellipse cx="45.6" cy="14.8" rx="1.6" ry="1.6" fill="currentColor" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="32,30 40,30" fill="none" stroke="currentColor" strokeWidth="2.8" />
-      <rect x="40" y="24.4" width="11.2" height="11.2" rx="2.4" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <rect x="40" y="24.4" width="11.2" height="11.2" rx="2.4" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <rect x="43.6" y="28" width="4" height="4" rx="0.8" fill="currentColor" stroke="currentColor" strokeWidth="1.4" />
       <polyline points="32,45.2 40,45.2" fill="none" stroke="currentColor" strokeWidth="2.8" />
-      <rect x="40" y="39.6" width="11.2" height="11.2" rx="2.4" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <rect x="40" y="39.6" width="11.2" height="11.2" rx="2.4" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <polygon points="45.6,42.8 48,47.2 43.2,47.2" fill="currentColor" stroke="currentColor" strokeWidth="1.4" />
     </GlyphBase>
   );
@@ -304,10 +304,10 @@ function SwitchGlyph({ size }: IconProps) {
   return (
     <GlyphBase size={size}>
       <rect x="4.28" y="12.85" width="51.44" height="34.29" rx="4.8" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="2.8" />
-      <rect x="10" y="24.28" width="7.62" height="11.43" rx="1.4" fill="#ffffff" stroke="currentColor" strokeWidth="2.1" />
-      <rect x="20.47" y="24.28" width="7.62" height="11.43" rx="1.4" fill="#ffffff" stroke="currentColor" strokeWidth="2.1" />
-      <rect x="30.95" y="24.28" width="7.62" height="11.43" rx="1.4" fill="#ffffff" stroke="currentColor" strokeWidth="2.1" />
-      <rect x="41.43" y="24.28" width="7.62" height="11.43" rx="1.4" fill="#ffffff" stroke="currentColor" strokeWidth="2.1" />
+      <rect x="10" y="24.28" width="7.62" height="11.43" rx="1.4" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.1" />
+      <rect x="20.47" y="24.28" width="7.62" height="11.43" rx="1.4" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.1" />
+      <rect x="30.95" y="24.28" width="7.62" height="11.43" rx="1.4" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.1" />
+      <rect x="41.43" y="24.28" width="7.62" height="11.43" rx="1.4" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.1" />
       <ellipse cx="10" cy="18.56" rx="1.52" ry="1.52" fill="currentColor" stroke="currentColor" strokeWidth="1.4" />
       <ellipse cx="14.76" cy="18.56" rx="1.52" ry="1.52" fill="currentColor" stroke="currentColor" strokeWidth="1.4" />
     </GlyphBase>
@@ -355,7 +355,7 @@ function ApiSecurityGlyph({ size }: IconProps) {
   return (
     <GlyphBase size={size}>
       <polygon points="30,7.61 49.7,15.67 49.7,29.1 49.6,31.24 49.3,33.3 48.8,35.3 48.09,37.21 47.18,39.06 46.08,40.83 44.77,42.53 43.27,44.16 41.56,45.71 39.65,47.19 37.54,48.6 35.23,49.94 32.71,51.19 30,52.38 27.29,51.19 24.77,49.94 22.46,48.6 20.35,47.19 18.44,45.71 16.73,44.16 15.23,42.53 13.92,40.83 12.82,39.06 11.91,37.21 11.2,35.3 10.7,33.3 10.4,31.24 10.3,29.1 10.3,15.67" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="2.8" />
-      <ellipse cx="30" cy="29.1" rx="9.85" ry="9.85" fill="#ffffff" stroke="currentColor" strokeWidth="2.1" />
+      <ellipse cx="30" cy="29.1" rx="9.85" ry="9.85" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.1" />
       <ellipse cx="30" cy="29.1" rx="4.03" ry="9.85" fill="none" stroke="currentColor" strokeWidth="2.1" />
       <polyline points="20.15,29.1 39.85,29.1" fill="none" stroke="currentColor" strokeWidth="2.1" />
     </GlyphBase>
@@ -369,7 +369,7 @@ function IamGlyph({ size }: IconProps) {
       <ellipse cx="23.06" cy="19.02" rx="8.09" ry="8.09" fill="none" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="6.88,49.07 6.92,47.72 7.04,46.43 7.24,45.22 7.53,44.08 7.89,43 8.34,42 8.86,41.06 9.47,40.19 10.16,39.39 10.93,38.67 11.78,38.01 12.71,37.42 13.72,36.9 14.81,36.45 15.98,36.06 17.24,35.75 18.57,35.51 19.99,35.34 21.49,35.23 23.97,35.21 24.86,35.26 25.71,35.33 26.53,35.43 27.33,35.56 28.09,35.72 28.83,35.91 29.54,36.12 30.22,36.37 30.87,36.64 31.49,36.95 32.08,37.28 32.64,37.64 33.18,38.03 33.69,38.45 34.16,38.9 34.61,39.37 35.03,39.88 35.42,40.41" fill="none" stroke="currentColor" strokeWidth="2.8" />
       <ellipse cx="46.19" cy="23.64" rx="6.93" ry="6.93" fill="currentColor" stroke="currentColor" strokeWidth="2.8" />
-      <ellipse cx="46.18" cy="23.64" rx="2.77" ry="2.77" fill="#ffffff" stroke="none" />
+      <ellipse cx="46.18" cy="23.64" rx="2.77" ry="2.77" fill="var(--icon-paper, #ffffff)" stroke="none" />
       <polyline points="46.18,30.58 46.18,47.92" fill="none" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="41.56,38.67 46.18,38.67" fill="none" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="42.72,44.45 46.19,44.45" fill="none" stroke="currentColor" strokeWidth="2.8" />
@@ -382,12 +382,12 @@ function Oauth2Glyph({ size }: IconProps) {
   return (
     <GlyphBase size={size}>
       <circle cx="19" cy="34" r="10" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="2.8" />
-      <circle cx="19" cy="34" r="3" fill="#ffffff" stroke="currentColor" strokeWidth="2.1" />
+      <circle cx="19" cy="34" r="3" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.1" />
       <polyline points="29,34 52,34" fill="none" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="44,34 44,41" fill="none" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="50,34 50,39" fill="none" stroke="currentColor" strokeWidth="2.8" />
       <circle cx="42" cy="17" r="9" fill="currentColor" stroke="currentColor" strokeWidth="2.1" />
-      <polyline points="38,17 41,20 46.5,14" fill="none" stroke="#ffffff" strokeWidth="2.6" />
+      <polyline points="38,17 41,20 46.5,14" fill="none" stroke="var(--icon-paper, #ffffff)" strokeWidth="2.6" />
     </GlyphBase>
   );
 }
@@ -417,7 +417,7 @@ function KeyVaultGlyph({ size }: IconProps) {
   return (
     <GlyphBase size={size}>
       <rect x="8.31" y="9.67" width="43.38" height="36.15" rx="3.6" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="2.8" />
-      <ellipse cx="27.29" cy="27.73" rx="9.04" ry="9.04" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <ellipse cx="27.29" cy="27.73" rx="9.04" ry="9.04" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <ellipse cx="27.29" cy="27.74" rx="2.26" ry="2.26" fill="currentColor" stroke="currentColor" strokeWidth="1.4" />
       <polyline points="43.56,22.32 43.56,33.16" fill="none" stroke="currentColor" strokeWidth="2.8" />
       <rect x="11.93" y="45.81" width="7.23" height="4.52" rx="0.9" fill="currentColor" stroke="currentColor" strokeWidth="1.4" />
@@ -435,9 +435,9 @@ function HsmGlyph({ size }: IconProps) {
       <ellipse cx="48.69" cy="37.27" rx="1.87" ry="1.87" fill="currentColor" stroke="currentColor" strokeWidth="1.4" />
       <polyline points="32.08,22.73 32.38,20.81 33.27,19.06 34.65,17.69 36.39,16.8 38.31,16.5 40.23,16.8 41.98,17.69 43.35,19.06 44.24,20.81 44.54,22.73 44.54,25.85" fill="none" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="32.08,22.73 32.08,25.85" fill="none" stroke="currentColor" strokeWidth="2.8" />
-      <rect x="28.96" y="24.81" width="18.69" height="13.5" rx="2.1" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <rect x="28.96" y="24.81" width="18.69" height="13.5" rx="2.1" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <ellipse cx="38.31" cy="31.04" rx="1.87" ry="1.87" fill="currentColor" stroke="currentColor" strokeWidth="1.4" />
-      <ellipse cx="15.46" cy="24.81" rx="5.19" ry="5.19" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <ellipse cx="15.46" cy="24.81" rx="5.19" ry="5.19" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="20.65,24.81 24.8,24.81" fill="none" stroke="currentColor" strokeWidth="2.8" />
     </GlyphBase>
   );
@@ -451,9 +451,9 @@ function BackendGlyph({ size }: IconProps) {
       <ellipse cx="16" cy="14.84" rx="2.33" ry="2.33" fill="currentColor" stroke="none" />
       <polyline points="23,14.83 37,14.83" fill="none" stroke="currentColor" strokeWidth="2.1" />
       <rect x="9" y="24.17" width="42" height="11.67" rx="2.92" fill="currentColor" stroke="currentColor" strokeWidth="2.8" />
-      <ellipse cx="16" cy="30.01" rx="2.33" ry="2.33" fill="#ffffff" stroke="none" />
-      <polyline points="23,27.67 44,27.67" fill="none" stroke="#ffffff" strokeWidth="2.1" />
-      <polyline points="23,32.33 37,32.33" fill="none" stroke="#ffffff" strokeWidth="2.1" />
+      <ellipse cx="16" cy="30.01" rx="2.33" ry="2.33" fill="var(--icon-paper, #ffffff)" stroke="none" />
+      <polyline points="23,27.67 44,27.67" fill="none" stroke="var(--icon-paper, #ffffff)" strokeWidth="2.1" />
+      <polyline points="23,32.33 37,32.33" fill="none" stroke="var(--icon-paper, #ffffff)" strokeWidth="2.1" />
       <rect x="9" y="39.33" width="42" height="11.67" rx="2.92" fill="none" stroke="currentColor" strokeWidth="2.8" />
       <ellipse cx="16" cy="45.16" rx="2.33" ry="2.33" fill="currentColor" stroke="none" />
       <polyline points="23,45.17 37,45.17" fill="none" stroke="currentColor" strokeWidth="2.1" />
@@ -584,7 +584,7 @@ function WorkerGlyph({ size }: IconProps) {
 function SchedulerGlyph({ size }: IconProps) {
   return (
     <GlyphBase size={size}>
-      <ellipse cx="25.51" cy="34.89" rx="16.31" ry="16.31" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <ellipse cx="25.51" cy="34.89" rx="16.31" ry="16.31" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="36.93,34.89 40.19,34.89" fill="none" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="25.51,46.31 25.51,49.57" fill="none" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="14.1,34.89 10.84,34.89" fill="none" stroke="currentColor" strokeWidth="2.8" />
@@ -605,10 +605,10 @@ function BatchGlyph({ size }: IconProps) {
   return (
     <GlyphBase size={size}>
       <rect x="15.72" y="9" width="31.92" height="21.84" rx="2.5" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="2.8" />
-      <rect x="9" y="15.72" width="31.92" height="21.84" rx="2.5" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <rect x="9" y="15.72" width="31.92" height="21.84" rx="2.5" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="13.2,23.28 30,23.28" fill="none" stroke="currentColor" strokeWidth="2.1" />
       <polyline points="13.2,30 24.12,30" fill="none" stroke="currentColor" strokeWidth="2.1" />
-      <ellipse cx="40.92" cy="40.92" rx="10.08" ry="10.08" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <ellipse cx="40.92" cy="40.92" rx="10.08" ry="10.08" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <polygon points="37.98,35.88 45.96,40.92 37.98,45.96" fill="currentColor" stroke="currentColor" strokeWidth="1.4" />
     </GlyphBase>
   );
@@ -618,7 +618,7 @@ function BatchGlyph({ size }: IconProps) {
 function MainframeGlyph({ size }: IconProps) {
   return (
     <GlyphBase size={size}>
-      <rect x="11.52" y="9" width="36.96" height="40.32" rx="2.5" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <rect x="11.52" y="9" width="36.96" height="40.32" rx="2.5" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <rect x="15.72" y="13.2" width="28.56" height="7.56" rx="1.7" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="2.1" />
       <ellipse cx="40.09" cy="16.98" rx="1.34" ry="1.34" fill="currentColor" stroke="currentColor" strokeWidth="1.4" />
       <polyline points="19.08,25.8 19.08,44.28" fill="none" stroke="currentColor" strokeWidth="2.1" />
@@ -650,7 +650,7 @@ function BankGlyph({ size }: IconProps) {
 function QueueGlyph({ size }: IconProps) {
   return (
     <GlyphBase size={size}>
-      <rect x="10.94" y="15.71" width="38.12" height="28.59" rx="4.8" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <rect x="10.94" y="15.71" width="38.12" height="28.59" rx="4.8" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <rect x="15.71" y="21.26" width="5.56" height="17.47" rx="1.39" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="2.1" />
       <rect x="23.25" y="21.26" width="5.56" height="17.47" rx="1.39" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="2.1" />
       <rect x="30.79" y="21.26" width="5.56" height="17.47" rx="1.39" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="2.1" />
@@ -704,7 +704,7 @@ function PubsubGlyph({ size }: IconProps) {
       <rect x="6.14" y="23.98" width="10.32" height="12.04" rx="1.7" fill="currentColor" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="17.32,30 23.34,30" fill="none" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="20.85,31.7 23.33,30 20.85,28.3" fill="none" stroke="currentColor" strokeWidth="2.8" />
-      <ellipse cx="29.36" cy="30" rx="6.02" ry="6.02" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <ellipse cx="29.36" cy="30" rx="6.02" ry="6.02" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="35.37,26.13 46.55,14.52" fill="none" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="46.05,17.49 46.55,14.52 43.6,15.13" fill="none" stroke="currentColor" strokeWidth="2.8" />
       <ellipse cx="50.85" cy="14.53" rx="3.01" ry="3.01" fill="currentColor" stroke="currentColor" strokeWidth="2.8" />
@@ -724,11 +724,11 @@ function EsbGlyph({ size }: IconProps) {
     <GlyphBase size={size}>
       <rect x="8.14" y="26.64" width="43.71" height="6.73" rx="1.68" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="14.03,19.91 14.03,26.64" fill="none" stroke="currentColor" strokeWidth="2.1" />
-      <rect x="8.98" y="9.82" width="10.09" height="10.09" rx="1.7" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <rect x="8.98" y="9.82" width="10.09" height="10.09" rx="1.7" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="30,19.91 30,26.64" fill="none" stroke="currentColor" strokeWidth="2.1" />
-      <rect x="24.96" y="9.82" width="10.09" height="10.09" rx="1.7" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <rect x="24.96" y="9.82" width="10.09" height="10.09" rx="1.7" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="45.97,19.91 45.97,26.64" fill="none" stroke="currentColor" strokeWidth="2.1" />
-      <rect x="40.93" y="9.82" width="10.09" height="10.09" rx="1.7" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <rect x="40.93" y="9.82" width="10.09" height="10.09" rx="1.7" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="21.59,33.36 21.59,40.09" fill="none" stroke="currentColor" strokeWidth="2.1" />
       <rect x="16.55" y="40.09" width="10.09" height="10.09" rx="1.7" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="38.41,33.36 38.41,40.09" fill="none" stroke="currentColor" strokeWidth="2.1" />
@@ -741,7 +741,7 @@ function EsbGlyph({ size }: IconProps) {
 function IpaasGlyph({ size }: IconProps) {
   return (
     <GlyphBase size={size}>
-      <polygon points="32.14,12.85 55.72,12.85 55.72,47.14 32.14,47.14 32.14,36.77 33.19,36.17 34.12,35.41 34.93,34.51 35.57,33.48 36.04,32.38 36.33,31.2 36.43,30 36.33,28.8 36.04,27.62 35.57,26.51 34.93,25.48 34.12,24.58 33.19,23.82 32.14,23.22" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <polygon points="32.14,12.85 55.72,12.85 55.72,47.14 32.14,47.14 32.14,36.77 33.19,36.17 34.12,35.41 34.93,34.51 35.57,33.48 36.04,32.38 36.33,31.2 36.43,30 36.33,28.8 36.04,27.62 35.57,26.51 34.93,25.48 34.12,24.58 33.19,23.82 32.14,23.22" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <polygon points="4.28,12.85 27.86,12.85 27.86,23.57 29.41,23.59 30.97,23.9 32.42,24.6 33.64,25.62 34.58,26.92 35.15,28.41 35.36,30 35.15,31.58 34.58,33.07 33.64,34.37 32.42,35.4 30.97,36.09 29.41,36.4 27.86,36.43 27.86,47.14 4.28,47.14" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="2.8" />
     </GlyphBase>
   );
@@ -775,7 +775,7 @@ function AlertingGlyph({ size }: IconProps) {
 function EmailGlyph({ size }: IconProps) {
   return (
     <GlyphBase size={size}>
-      <rect x="4.76" y="12.53" width="50.48" height="34.95" rx="3.9" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <rect x="4.76" y="12.53" width="50.48" height="34.95" rx="3.9" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="6.7,15.44 30,32.91 53.29,15.44" fill="none" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="6.7,44.56 22.23,28.06" fill="none" stroke="currentColor" strokeWidth="2.1" />
       <polyline points="53.3,44.56 37.77,28.06" fill="none" stroke="currentColor" strokeWidth="2.1" />
@@ -832,7 +832,7 @@ function DatabaseGlyph({ size }: IconProps) {
 function CacheGlyph({ size }: IconProps) {
   return (
     <GlyphBase size={size}>
-      <rect x="11" y="13.12" width="37.99" height="33.77" rx="4.2" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <rect x="11" y="13.12" width="37.99" height="33.77" rx="4.2" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="17.34,6.78 17.34,13.11" fill="none" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="17.34,46.88 17.34,53.21" fill="none" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="25.78,6.78 25.78,13.11" fill="none" stroke="currentColor" strokeWidth="2.8" />
@@ -852,7 +852,7 @@ function ObjectStorageGlyph({ size }: IconProps) {
     <GlyphBase size={size}>
       <polygon points="9.48,13.88 16.32,48.08 43.68,48.08 50.51,13.88" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="2.8" />
       <ellipse cx="30" cy="48.08" rx="13.68" ry="3.42" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="2.8" />
-      <ellipse cx="30" cy="13.88" rx="20.52" ry="5.38" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <ellipse cx="30" cy="13.88" rx="20.52" ry="5.38" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <rect x="19.25" y="24.63" width="8.79" height="8.79" rx="2" fill="currentColor" stroke="currentColor" strokeWidth="1.4" />
       <rect x="31.95" y="26.58" width="8.79" height="8.79" rx="2" fill="currentColor" stroke="currentColor" strokeWidth="1.4" opacity="0.6" />
       <rect x="25.11" y="36.35" width="8.79" height="8.79" rx="2" fill="currentColor" stroke="currentColor" strokeWidth="1.4" opacity="0.8" />
@@ -880,10 +880,10 @@ function TimeSeriesDbGlyph({ size }: IconProps) {
       <polyline points="9.82,13.15 9.82,44.44" fill="none" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="41.12,13.15 41.12,44.44" fill="none" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="41.12,44.44 40.82,45.42 39.93,46.36 38.48,47.22 36.54,47.98 34.17,48.61 31.46,49.07 28.53,49.35 25.47,49.45 22.42,49.35 19.49,49.07 16.78,48.61 14.4,47.98 12.46,47.22 11.02,46.36 10.13,45.42 9.83,44.44" fill="none" stroke="currentColor" strokeWidth="2.8" />
-      <ellipse cx="25.46" cy="13.14" rx="15.64" ry="5" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <ellipse cx="25.46" cy="13.14" rx="15.64" ry="5" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="41.12,24.68 40.82,25.66 39.93,26.6 38.48,27.46 36.54,28.22 34.17,28.85 31.46,29.31 28.53,29.59 25.47,29.69 22.42,29.59 19.49,29.31 16.78,28.85 14.4,28.22 12.46,27.46 11.02,26.6 10.13,25.66 9.83,24.68" fill="none" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="41.12,34.56 40.82,35.54 39.93,36.48 38.48,37.34 36.54,38.1 34.17,38.73 31.46,39.19 28.53,39.47 25.47,39.57 22.42,39.47 19.49,39.19 16.78,38.73 14.4,38.1 12.46,37.34 11.02,36.48 10.13,35.54 9.83,34.56" fill="none" stroke="currentColor" strokeWidth="2.8" />
-      <ellipse cx="41.12" cy="42.8" rx="9.06" ry="9.06" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <ellipse cx="41.12" cy="42.8" rx="9.06" ry="9.06" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="41.12,37.03 41.12,42.79 45.24,45.27" fill="none" stroke="currentColor" strokeWidth="2.8" />
     </GlyphBase>
   );
@@ -897,7 +897,7 @@ function DataWarehouseGlyph({ size }: IconProps) {
       <polyline points="11.38,12.27 11.38,47.73" fill="none" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="48.62,12.27 48.62,47.73" fill="none" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="48.62,47.73 48.27,48.89 47.2,50.01 45.48,51.04 43.17,51.94 40.35,52.69 37.13,53.24 33.64,53.57 30,53.69 26.37,53.57 22.88,53.24 19.66,52.69 16.84,51.94 14.52,51.04 12.8,50.01 11.74,48.89 11.39,47.73" fill="none" stroke="currentColor" strokeWidth="2.8" />
-      <ellipse cx="29.99" cy="12.27" rx="18.61" ry="5.96" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <ellipse cx="29.99" cy="12.27" rx="18.61" ry="5.96" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <rect x="18.48" y="33.55" width="4.43" height="8.87" rx="0.9" fill="currentColor" stroke="currentColor" strokeWidth="1.4" />
       <rect x="25.12" y="26.45" width="4.43" height="15.96" rx="0.9" fill="currentColor" stroke="currentColor" strokeWidth="1.4" />
       <rect x="31.77" y="30" width="4.43" height="12.41" rx="0.9" fill="currentColor" stroke="currentColor" strokeWidth="1.4" />
@@ -910,7 +910,7 @@ function DataWarehouseGlyph({ size }: IconProps) {
 function BiReportingGlyph({ size }: IconProps) {
   return (
     <GlyphBase size={size}>
-      <ellipse cx="21.55" cy="29.5" rx="16.9" ry="16.9" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <ellipse cx="21.55" cy="29.5" rx="16.9" ry="16.9" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <polygon points="21.55,29.5 21.55,12.6 24.77,12.91 27.88,13.83 30.76,15.32 33.29,17.34 35.4,19.81 36.99,22.63 38.01,25.7 38.44,28.91 38.24,32.14 37.43,35.28" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="2.1" />
       <rect x="43.42" y="33.48" width="4.97" height="13.92" rx="1" fill="currentColor" stroke="currentColor" strokeWidth="1.4" />
       <rect x="50.38" y="23.54" width="4.97" height="23.86" rx="1" fill="currentColor" stroke="currentColor" strokeWidth="1.4" />
@@ -938,10 +938,10 @@ function VectorDbGlyph({ size }: IconProps) {
       <polyline points="9.55,13.06 9.55,41.94" fill="none" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="38.42,13.06 38.42,41.94" fill="none" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="38.42,41.94 38.14,42.84 37.32,43.7 35.99,44.51 34.19,45.2 32,45.78 29.51,46.21 26.8,46.47 23.98,46.56 21.17,46.47 18.46,46.21 15.96,45.78 13.77,45.2 11.97,44.51 10.64,43.7 9.82,42.84 9.54,41.94" fill="none" stroke="currentColor" strokeWidth="2.8" />
-      <ellipse cx="23.99" cy="13.06" rx="14.44" ry="4.62" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <ellipse cx="23.99" cy="13.06" rx="14.44" ry="4.62" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="38.42,24.29 38.14,25.19 37.32,26.05 35.99,26.86 34.19,27.55 32,28.13 29.51,28.56 26.8,28.82 23.98,28.91 21.17,28.82 18.46,28.56 15.96,28.13 13.77,27.55 11.97,26.86 10.64,26.05 9.82,25.19 9.54,24.29" fill="none" stroke="currentColor" strokeWidth="2.1" />
       <polyline points="38.42,33.11 38.14,34.01 37.32,34.87 35.99,35.68 34.19,36.37 32,36.95 29.51,37.38 26.8,37.64 23.98,37.73 21.17,37.64 18.46,37.38 15.96,36.95 13.77,36.37 11.97,35.68 10.64,34.87 9.82,34.01 9.54,33.11" fill="none" stroke="currentColor" strokeWidth="2.1" />
-      <ellipse cx="40.03" cy="41.14" rx="10.43" ry="10.43" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <ellipse cx="40.03" cy="41.14" rx="10.43" ry="10.43" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="35.21,45.95 44.03,36.32" fill="none" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="43.58,39.5 44.04,36.32 40.91,37.05" fill="none" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="35.21,45.95 45.64,44.35" fill="none" stroke="currentColor" strokeWidth="2.8" />
@@ -985,7 +985,7 @@ function AiWorkflowGlyph({ size }: IconProps) {
       <polygon points="17.64,20.85 20.2,27.44 26.79,30 20.2,32.57 17.64,39.16 15.08,32.57 8.49,30 15.08,27.44" fill="currentColor" stroke="currentColor" strokeWidth="2.1" />
       <polyline points="33.2,30 39.61,30" fill="none" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="36.59,32.07 39.61,30 36.59,27.93" fill="none" stroke="currentColor" strokeWidth="2.8" />
-      <rect x="40.53" y="15.36" width="16.47" height="29.29" rx="2.7" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <rect x="40.53" y="15.36" width="16.47" height="29.29" rx="2.7" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="44.19,23.59 53.34,23.59" fill="none" stroke="currentColor" strokeWidth="2.1" />
       <polyline points="44.19,30 51.51,30" fill="none" stroke="currentColor" strokeWidth="2.1" />
       <polyline points="44.19,36.41 53.34,36.41" fill="none" stroke="currentColor" strokeWidth="2.1" />
@@ -1050,7 +1050,7 @@ function GuardrailsGlyph({ size }: IconProps) {
 function LoggingGlyph({ size }: IconProps) {
   return (
     <GlyphBase size={size}>
-      <rect x="9" y="9" width="42" height="42" rx="3.4" fill="#ffffff" stroke="currentColor" strokeWidth="2.1" />
+      <rect x="9" y="9" width="42" height="42" rx="3.4" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.1" />
       <rect x="13.2" y="14.04" width="7.56" height="3.36" rx="0.8" fill="currentColor" stroke="currentColor" strokeWidth="1.4" />
       <polyline points="24.12,15.72 42.6,15.72" fill="none" stroke="currentColor" strokeWidth="2.1" />
       <rect x="13.2" y="21.18" width="7.56" height="3.36" rx="0.8" fill="currentColor" stroke="currentColor" strokeWidth="1.4" />
@@ -1113,11 +1113,11 @@ function ApmGlyph({ size }: IconProps) {
 function MonitoringGlyph({ size }: IconProps) {
   return (
     <GlyphBase size={size}>
-      <rect x="6.95" y="16.08" width="43.49" height="33.05" rx="4.3" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <rect x="6.95" y="16.08" width="43.49" height="33.05" rx="4.3" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="10.43,34.35 19.13,34.35 23.48,23.04 28.69,43.92 33.91,29.13 37.39,34.35 46.96,34.35" fill="none" stroke="currentColor" strokeWidth="2.8" />
       <ellipse cx="46.96" cy="16.96" rx="6.09" ry="6.09" fill="currentColor" stroke="currentColor" strokeWidth="1.4" />
-      <polyline points="46.96,13.91 46.96,17.39" fill="none" stroke="#ffffff" strokeWidth="2.8" />
-      <ellipse cx="46.96" cy="20" rx="0.52" ry="0.52" fill="#ffffff" stroke="#ffffff" strokeWidth="1.4" />
+      <polyline points="46.96,13.91 46.96,17.39" fill="none" stroke="var(--icon-paper, #ffffff)" strokeWidth="2.8" />
+      <ellipse cx="46.96" cy="20" rx="0.52" ry="0.52" fill="var(--icon-paper, #ffffff)" stroke="var(--icon-paper, #ffffff)" strokeWidth="1.4" />
     </GlyphBase>
   );
 }
@@ -1126,7 +1126,7 @@ function MonitoringGlyph({ size }: IconProps) {
 function DashboardGlyph({ size }: IconProps) {
   return (
     <GlyphBase size={size}>
-      <rect x="7.17" y="10.68" width="45.66" height="38.63" rx="3.5" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <rect x="7.17" y="10.68" width="45.66" height="38.63" rx="3.5" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="7.17,18.59 52.83,18.59" fill="none" stroke="currentColor" strokeWidth="2.1" />
       <ellipse cx="11.56" cy="14.63" rx="1.23" ry="1.23" fill="currentColor" stroke="currentColor" strokeWidth="1.4" />
       <ellipse cx="15.95" cy="14.63" rx="1.23" ry="1.23" fill="currentColor" stroke="currentColor" strokeWidth="1.4" />
@@ -1155,9 +1155,9 @@ function ArtifactRegistryGlyph({ size }: IconProps) {
     <GlyphBase size={size}>
       <polygon points="7.81,20.06 25.1,30 25.1,49.87 7.81,39.93" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="2.1" />
       <polygon points="25.1,30 42.39,20.06 42.39,39.94 25.1,49.87" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="2.1" />
-      <polygon points="25.1,10.13 42.39,20.07 25.1,30 7.81,20.07" fill="#ffffff" stroke="currentColor" strokeWidth="2.1" />
+      <polygon points="25.1,10.13 42.39,20.07 25.1,30 7.81,20.07" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.1" />
       <polyline points="16.42,15.1 33.76,25.04" fill="none" stroke="currentColor" strokeWidth="2.1" />
-      <polygon points="37.74,33.61 48.58,33.61 52.19,39.03 48.58,44.45 37.74,44.45" fill="#ffffff" stroke="currentColor" strokeWidth="2.1" />
+      <polygon points="37.74,33.61 48.58,33.61 52.19,39.03 48.58,44.45 37.74,44.45" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.1" />
       <ellipse cx="48.59" cy="39.04" rx="1.26" ry="1.26" fill="currentColor" stroke="currentColor" strokeWidth="1.4" />
       <polyline points="40.45,39.03 44.97,39.03" fill="none" stroke="currentColor" strokeWidth="2.1" />
     </GlyphBase>
@@ -1168,13 +1168,13 @@ function ArtifactRegistryGlyph({ size }: IconProps) {
 function IacGlyph({ size }: IconProps) {
   return (
     <GlyphBase size={size}>
-      <polygon points="9.5,8.49 29.35,8.49 37.63,16.76 37.63,48.2 9.5,48.2" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <polygon points="9.5,8.49 29.35,8.49 37.63,16.76 37.63,48.2 9.5,48.2" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="29.35,8.49 29.35,16.76 37.62,16.76" fill="none" stroke="currentColor" strokeWidth="2.1" />
       <polyline points="17.77,23.38 13.63,27.52 17.77,31.65" fill="none" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="26.04,23.38 30.18,27.52 26.04,31.65" fill="none" stroke="currentColor" strokeWidth="2.8" />
       <polygon points="34.67,37.86 42.59,42.41 42.59,51.51 34.67,46.96" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="2.1" />
       <polygon points="42.59,42.41 50.51,37.86 50.51,46.96 42.59,51.51" fill="currentColor" stroke="currentColor" strokeWidth="2.1" />
-      <polygon points="42.59,33.31 50.51,37.86 42.59,42.41 34.67,37.86" fill="#ffffff" stroke="currentColor" strokeWidth="2.1" />
+      <polygon points="42.59,33.31 50.51,37.86 42.59,42.41 34.67,37.86" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.1" />
     </GlyphBase>
   );
 }
@@ -1184,7 +1184,7 @@ function ComponentGlyph({ size }: IconProps) {
   return (
     <GlyphBase size={size}>
       <polygon points="30,8 51,18.5 30,29 9,18.5" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="2.8" />
-      <polygon points="9,18.5 30,29 30,52 9,41.5" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <polygon points="9,18.5 30,29 30,52 9,41.5" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <polygon points="51,18.5 30,29 30,52 51,41.5" fill="currentColor" fillOpacity="0.32" stroke="currentColor" strokeWidth="2.8" />
     </GlyphBase>
   );
@@ -1194,7 +1194,7 @@ function ComponentGlyph({ size }: IconProps) {
 function RagPipelineGlyph({ size }: IconProps) {
   return (
     <GlyphBase size={size}>
-      <rect x="8" y="7" width="29" height="37" rx="3" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <rect x="8" y="7" width="29" height="37" rx="3" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="14,16 31,16" fill="none" stroke="currentColor" strokeWidth="2.1" />
       <polyline points="14,22.5 28,22.5" fill="none" stroke="currentColor" strokeWidth="2.1" />
       <polyline points="14,29 24,29" fill="none" stroke="currentColor" strokeWidth="2.1" />
@@ -1208,14 +1208,14 @@ function RagPipelineGlyph({ size }: IconProps) {
 function TokenizationGlyph({ size }: IconProps) {
   return (
     <GlyphBase size={size}>
-      <rect x="5" y="12" width="36" height="25" rx="3.5" fill="#ffffff" stroke="currentColor" strokeWidth="2.8" />
+      <rect x="5" y="12" width="36" height="25" rx="3.5" fill="var(--icon-paper, #ffffff)" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="5,19.5 41,19.5" fill="none" stroke="currentColor" strokeWidth="2.8" />
       <polyline points="10,30 20,30" fill="none" stroke="currentColor" strokeWidth="2.1" />
       <polygon points="42.00,28.00 52.39,34.00 52.39,46.00 42.00,52.00 31.61,46.00 31.61,34.00" fill="currentColor" stroke="currentColor" strokeWidth="2.1" />
-      <polyline points="39.5,34 38.5,46" fill="none" stroke="#ffffff" strokeWidth="2.2" />
-      <polyline points="45.5,34 44.5,46" fill="none" stroke="#ffffff" strokeWidth="2.2" />
-      <polyline points="35.5,37.5 48.5,37.5" fill="none" stroke="#ffffff" strokeWidth="2.2" />
-      <polyline points="35,42.5 48,42.5" fill="none" stroke="#ffffff" strokeWidth="2.2" />
+      <polyline points="39.5,34 38.5,46" fill="none" stroke="var(--icon-paper, #ffffff)" strokeWidth="2.2" />
+      <polyline points="45.5,34 44.5,46" fill="none" stroke="var(--icon-paper, #ffffff)" strokeWidth="2.2" />
+      <polyline points="35.5,37.5 48.5,37.5" fill="none" stroke="var(--icon-paper, #ffffff)" strokeWidth="2.2" />
+      <polyline points="35,42.5 48,42.5" fill="none" stroke="var(--icon-paper, #ffffff)" strokeWidth="2.2" />
     </GlyphBase>
   );
 }

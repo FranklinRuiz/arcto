@@ -1,0 +1,387 @@
+{
+  "title": "Container View: Internet Banking System",
+  "nodes": [
+    {
+      "id": "ibs",
+      "type": "c4Boundary",
+      "position": {
+        "x": 50,
+        "y": 350
+      },
+      "width": 856,
+      "height": 753,
+      "zIndex": -1,
+      "data": {
+        "label": "Internet Banking System",
+        "c4Type": "Software System",
+        "technology": "",
+        "variant": "boundary",
+        "color": "#1168bd",
+        "instances": ""
+      }
+    },
+    {
+      "id": "customer",
+      "type": "c4Node",
+      "position": {
+        "x": 284,
+        "y": 28
+      },
+      "width": 200,
+      "height": 200,
+      "data": {
+        "label": "Personal Banking Customer",
+        "c4Type": "Person",
+        "technology": "",
+        "description": "A customer of the bank with one or more personal bank accounts.",
+        "shape": "person",
+        "color": "#297e06"
+      }
+    },
+    {
+      "id": "static",
+      "type": "c4Node",
+      "position": {
+        "x": 75,
+        "y": 375
+      },
+      "width": 225,
+      "height": 150,
+      "data": {
+        "label": "Static Content",
+        "c4Type": "Container",
+        "technology": "Directory",
+        "description": "HTML, CSS, JavaScript, etc.",
+        "shape": "folder",
+        "color": "#1168bd"
+      }
+    },
+    {
+      "id": "ui",
+      "type": "c4Node",
+      "position": {
+        "x": 469,
+        "y": 375
+      },
+      "width": 225,
+      "height": 150,
+      "data": {
+        "label": "UI",
+        "c4Type": "Container",
+        "technology": "JavaScript and Angular",
+        "description": "Single-page app that provides Internet banking functionality to customers via their web browser.",
+        "shape": "browser",
+        "color": "#1168bd"
+      }
+    },
+    {
+      "id": "backend",
+      "type": "c4Node",
+      "position": {
+        "x": 469,
+        "y": 631
+      },
+      "width": 225,
+      "height": 150,
+      "data": {
+        "label": "Backend",
+        "c4Type": "Container",
+        "technology": "Java and Spring Boot",
+        "description": "Provides Internet banking functionality via a JSON/HTTP API.",
+        "shape": "shell",
+        "color": "#1168bd"
+      }
+    },
+    {
+      "id": "store",
+      "type": "c4Node",
+      "position": {
+        "x": 281,
+        "y": 887
+      },
+      "width": 225,
+      "height": 150,
+      "data": {
+        "label": "Statement Store",
+        "c4Type": "Container",
+        "technology": "Amazon Web Services S3 Bucket",
+        "description": "Bank account statements rendered as PDF files.",
+        "shape": "bucket",
+        "color": "#1168bd"
+      }
+    },
+    {
+      "id": "db",
+      "type": "c4Node",
+      "position": {
+        "x": 656,
+        "y": 887
+      },
+      "width": 225,
+      "height": 150,
+      "data": {
+        "label": "Database",
+        "c4Type": "Container",
+        "technology": "MySQL Database Schema",
+        "description": "User account information, access logs, etc.",
+        "shape": "cylinder",
+        "color": "#1168bd"
+      }
+    },
+    {
+      "id": "ses",
+      "type": "c4Node",
+      "position": {
+        "x": 962,
+        "y": 269
+      },
+      "width": 225,
+      "height": 150,
+      "data": {
+        "label": "Amazon Web Services Simple Email Service",
+        "c4Type": "Software System",
+        "technology": "",
+        "description": "Cloud-based email service provider.",
+        "shape": "box",
+        "color": "#bf101d"
+      }
+    },
+    {
+      "id": "core",
+      "type": "c4Node",
+      "position": {
+        "x": 962,
+        "y": 631
+      },
+      "width": 225,
+      "height": 150,
+      "data": {
+        "label": "Core Banking System",
+        "c4Type": "Software System",
+        "technology": "",
+        "description": "Handles core banking functions including customer information, bank account management, transactions, etc.",
+        "shape": "box",
+        "color": "#ed8609"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-customer-static",
+      "source": "customer",
+      "target": "static",
+      "sourceHandle": "bottom-1",
+      "targetHandle": "top-3",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "Loads the UI from",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#444444"
+      },
+      "style": {
+        "stroke": "#444444",
+        "strokeWidth": 1.9
+      },
+      "data": {
+        "dashed": true,
+        "shape": "straight",
+        "c4": true,
+        "technology": ""
+      }
+    },
+    {
+      "id": "edge-customer-ui",
+      "source": "customer",
+      "target": "ui",
+      "sourceHandle": "bottom-4",
+      "targetHandle": "top-2",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "Views account balances and makes payments using",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#444444"
+      },
+      "style": {
+        "stroke": "#444444",
+        "strokeWidth": 1.9
+      },
+      "data": {
+        "dashed": true,
+        "shape": "straight",
+        "c4": true,
+        "technology": ""
+      }
+    },
+    {
+      "id": "edge-static-ui",
+      "source": "static",
+      "target": "ui",
+      "sourceHandle": "right-2",
+      "targetHandle": "left-2",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "Delivers",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#444444"
+      },
+      "style": {
+        "stroke": "#444444",
+        "strokeWidth": 1.9
+      },
+      "data": {
+        "dashed": true,
+        "shape": "straight",
+        "c4": true,
+        "technology": ""
+      }
+    },
+    {
+      "id": "edge-ui-backend",
+      "source": "ui",
+      "target": "backend",
+      "sourceHandle": "bottom-3",
+      "targetHandle": "top-3",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "Makes API requests to",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#444444"
+      },
+      "style": {
+        "stroke": "#444444",
+        "strokeWidth": 1.9
+      },
+      "data": {
+        "dashed": true,
+        "shape": "straight",
+        "c4": true,
+        "technology": "JSON/HTTP"
+      }
+    },
+    {
+      "id": "edge-backend-ses",
+      "source": "backend",
+      "target": "ses",
+      "sourceHandle": "top-5",
+      "targetHandle": "bottom-1",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "Sends e-mails to customers using",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#444444"
+      },
+      "style": {
+        "stroke": "#444444",
+        "strokeWidth": 1.9
+      },
+      "data": {
+        "dashed": true,
+        "shape": "straight",
+        "c4": true,
+        "technology": "AWS SES API/HTTP"
+      }
+    },
+    {
+      "id": "edge-backend-core",
+      "source": "backend",
+      "target": "core",
+      "sourceHandle": "right-2",
+      "targetHandle": "left-2",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "Makes API requests to",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#444444"
+      },
+      "style": {
+        "stroke": "#444444",
+        "strokeWidth": 1.9
+      },
+      "data": {
+        "dashed": true,
+        "shape": "straight",
+        "c4": true,
+        "technology": "XML/HTTPS"
+      }
+    },
+    {
+      "id": "edge-backend-store",
+      "source": "backend",
+      "target": "store",
+      "sourceHandle": "bottom-2",
+      "targetHandle": "top-4",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "Reads from and writes to",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#444444"
+      },
+      "style": {
+        "stroke": "#444444",
+        "strokeWidth": 1.9
+      },
+      "data": {
+        "dashed": true,
+        "shape": "straight",
+        "c4": true,
+        "technology": "AWS S3 API/HTTP"
+      }
+    },
+    {
+      "id": "edge-backend-db",
+      "source": "backend",
+      "target": "db",
+      "sourceHandle": "bottom-4",
+      "targetHandle": "top-2",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "Reads from and writes to",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#444444"
+      },
+      "style": {
+        "stroke": "#444444",
+        "strokeWidth": 1.9
+      },
+      "data": {
+        "dashed": true,
+        "shape": "straight",
+        "c4": true,
+        "technology": "MySQL protocol"
+      }
+    },
+    {
+      "id": "edge-ses-customer",
+      "source": "ses",
+      "target": "customer",
+      "sourceHandle": "left-1",
+      "targetHandle": "right-2",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "Sends e-mails to",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#444444"
+      },
+      "style": {
+        "stroke": "#444444",
+        "strokeWidth": 1.9
+      },
+      "data": {
+        "dashed": true,
+        "shape": "straight",
+        "c4": true,
+        "technology": ""
+      }
+    }
+  ],
+  "scenes": []
+}

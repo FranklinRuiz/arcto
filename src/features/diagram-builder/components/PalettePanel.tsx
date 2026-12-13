@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { PALETTE, getKindStyle } from '../constants/diagram.constants';
 import { C4_COLORS, c4HasTechnology, formatC4Meta } from '../constants/c4.constants';
-import type { C4BoundaryData, C4NodeData, C4TitleData, GroupFormData, LabelFormData, NodeFormData, NodeKind, SoftwareEdge, SoftwareNode } from '../types/diagram.types';
+import { DEFAULT_CONNECTOR, getDefaultTint, themeColor } from '../constants/infographic.constants';
+import { useInfographicTheme } from './InfographicThemeContext';
+import type { CardLayout, CardTextSize, EdgeShape, Tint, C4BoundaryData, C4NodeData, C4TitleData, GroupFormData, LabelFormData, NodeFormData, NodeKind, SoftwareEdge, SoftwareNode } from '../types/diagram.types';
 import { buildNodeFormFromNode } from '../utils/diagramFactory';
-import { iconMap } from './icons/DiagramIcons';
+import { getIconMap } from './icons/DiagramIcons';
 import { C4ShapeSvg } from './c4/C4ShapeSvg';
 
 interface PalettePanelProps {
+  infographic: boolean;
   selectedNode: SoftwareNode | null;
   selectedEdge: SoftwareEdge | null;
   toggleEdgeAsync: (edgeId: string) => void;
@@ -14,7 +17,7 @@ interface PalettePanelProps {
   liveUpdateGroup: (nodeId: string, patch: Partial<GroupFormData>) => void;
   liveUpdateLabel: (nodeId: string, patch: Partial<LabelFormData>) => void;
   liveUpdateC4: (nodeId: string, patch: Partial<C4NodeData> | Partial<C4BoundaryData> | Partial<C4TitleData>) => void;
-  liveUpdateEdge: (edgeId: string, patch: { label?: string; technology?: string; color?: string; strokeWidth?: number; shape?: 'smooth' | 'straight' }) => void;
+  liveUpdateEdge: (edgeId: string, patch: { label?: string; technology?: string; color?: string; strokeWidth?: number; shape?: EdgeShape }) => void;
 }
 
 const PRESET_COLORS = [
@@ -25,6 +28,90 @@ const PRESET_COLORS = [
   { value: '#4A3F82', label: 'Púrpura' },
   { value: '#8C3B3B', label: 'Rojo' },
 ];
+
+/** Tint swatches of the infographic theme in use, plus a "none" option. */
+function TintField({ label, noneLabel, value, onChange }: { label: string; noneLabel: string; value: Tint; onChange: (tint: Tint) => void }) {
+  const { tints } = useInfographicTheme();
+  return (
+    <div className="form-field">
+      <span>{label}</span>
+      <div className="group-color-grid">
+        {(Object.entries(tints) as Array<[keyof typeof tints, (typeof tints)[keyof typeof tints]]>).map(([tint, { label: name, badge }]) => (
+          <button
+            key={tint}
+            type="button"
+            className={`group-color-swatch${value === tint ? ' group-color-swatch--active' : ''}`}
+            style={{ background: badge }}
+            title={name}
+            aria-label={name}
+            onClick={() => onChange(tint)}
+          />
+        ))}
+        <button
+          type="button"
+          className={`group-color-swatch group-color-swatch--none${value === 'none' ? ' group-color-swatch--active' : ''}`}
+          title={noneLabel}
+          aria-label={noneLabel}
+          onClick={() => onChange('none')}
+        />
+      </div>
+    </div>
+  );
+}
+
+const CARD_LAYOUTS: Array<{ value: CardLayout; label: string; icon: React.ReactNode }> = [
+  { value: 'row',   label: 'Horizontal', icon: <><circle cx="8" cy="9" r="4" /><path d="M16 9h12" /></> },
+  { value: 'stack', label: 'Vertical',   icon: <><circle cx="16" cy="6" r="4" /><path d="M10 15h12" /></> },
+  { value: 'icon',  label: 'Solo icono', icon: <circle cx="16" cy="9" r="6" /> },
+];
+
+const CARD_TEXT_SIZES: Array<{ value: CardTextSize; label: string }> = [
+  { value: 's', label: 'Pequeño' },
+  { value: 'm', label: 'Mediano' },
+  { value: 'l', label: 'Grande' },
+];
+
+function InfographicCardFields({ form, onChange }: { form: NodeFormData; onChange: (patch: Partial<NodeFormData>) => void }) {
+  const layout = form.layout ?? 'row';
+  return (
+    <>
+      <TintField label="Color del icono" noneLabel="Sin círculo" value={form.tint ?? getDefaultTint(form.kind)} onChange={(tint) => onChange({ tint })} />
+      <div className="form-field">
+        <span>Diseño</span>
+        <div className="style-grid style-grid--3">
+          {CARD_LAYOUTS.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              className={`style-btn${layout === option.value ? ' style-btn--active' : ''}`}
+              onClick={() => onChange({ layout: option.value })}
+            >
+              <svg width="32" height="18" viewBox="0 0 32 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>{option.icon}</svg>
+              <span>{option.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      {layout !== 'icon' && (
+        <div className="form-field">
+          <span>Tamaño</span>
+          <div className="style-grid style-grid--3">
+            {CARD_TEXT_SIZES.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                className={`style-btn${form.textSize === option.value ? ' style-btn--active' : ''}`}
+                onClick={() => onChange({ textSize: option.value })}
+              >
+                <span>{option.label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
 
 function SyncPreview() {
   return (
@@ -67,10 +154,10 @@ function WeightLine({ width }: { width: number }) {
 }
 
 const EDGE_SHAPES = [
-  { value: 'smooth' as const, label: 'Suave',
+  { value: 'smooth' as const, label: 'En ángulo',
     icon: (
       <svg width="44" height="16" viewBox="0 0 44 16" fill="none">
-        <path d="M2 14 C10 14 14 2 22 2 C30 2 34 14 42 14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" />
+        <path d="M2 14 H18 Q22 14 22 10 V6 Q22 2 26 2 H42" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" />
       </svg>
     ),
   },
@@ -81,24 +168,36 @@ const EDGE_SHAPES = [
       </svg>
     ),
   },
+  { value: 'curve' as const, label: 'Curva',
+    icon: (
+      <svg width="44" height="16" viewBox="0 0 44 16" fill="none">
+        <path d="M2 14 C24 14 20 2 42 2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" />
+      </svg>
+    ),
+  },
 ];
 
-function EdgePropertiesPanel({ edge, onToggleAsync, onLiveUpdate }: {
+function EdgePropertiesPanel({ infographic, edge, onToggleAsync, onLiveUpdate }: {
+  infographic: boolean;
   edge: SoftwareEdge;
   onToggleAsync: () => void;
-  onLiveUpdate: (patch: { label?: string; technology?: string; color?: string; strokeWidth?: number; shape?: 'smooth' | 'straight' }) => void;
+  onLiveUpdate: (patch: { label?: string; technology?: string; color?: string; strokeWidth?: number; shape?: EdgeShape }) => void;
 }) {
   const isC4 = Boolean(edge.data?.c4);
+  const drawInfographic = infographic && !isC4;
+  const theme = useInfographicTheme();
   const isAsync = Boolean(edge.data?.dashed);
   const edgeLabel = typeof edge.label === 'string' ? edge.label : '';
-  const edgeColor = (edge.style as { stroke?: string } | undefined)?.stroke ?? '#94a3b8';
+  const edgeColor = (edge.style as { stroke?: string } | undefined)?.stroke ?? (drawInfographic ? DEFAULT_CONNECTOR : '#94a3b8');
+  // What the theme actually draws for a stored color.
+  const shown = (color: string) => (drawInfographic ? themeColor(theme, color) : color);
   const edgeWeight = (edge.style?.strokeWidth as number | undefined) ?? 1.9;
   const edgeShape = edge.data?.shape ?? 'smooth';
 
   return (
     <div className="node-props-panel">
       <div className="props-header">
-        <div className="props-header__icon" style={{ background: edgeColor + '22', color: edgeColor }}>
+        <div className="props-header__icon" style={{ background: shown(edgeColor) + '22', color: shown(edgeColor) }}>
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
             <line x1="1" y1="7" x2="10" y2="7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
             <path d="M9 4.5 L13 7 L9 9.5 Z" fill="currentColor" />
@@ -135,7 +234,8 @@ function EdgePropertiesPanel({ edge, onToggleAsync, onLiveUpdate }: {
               </label>
             </>
           )}
-          <div className="form-field">
+          {/* In the infographic style the theme decides between dashed and solid, so the choice has no effect there. */}
+          {!drawInfographic && <div className="form-field">
             <span>Tipo</span>
             <div className="edge-type-row">
               <button type="button" className={`edge-type-btn${!isAsync ? ' edge-type-btn--active' : ''}`} onClick={() => { if (isAsync) onToggleAsync(); }}>
@@ -145,25 +245,25 @@ function EdgePropertiesPanel({ edge, onToggleAsync, onLiveUpdate }: {
                 <AsyncPreview /><span>Asíncrona</span>
               </button>
             </div>
-          </div>
+          </div>}
 
           <div className="form-field">
             <span>Color</span>
             <div className="edge-color-row">
-              {EDGE_COLORS.map((c) => (
+              {(drawInfographic ? [{ value: DEFAULT_CONNECTOR, label: 'Óxido' }, ...EDGE_COLORS.slice(1)] : EDGE_COLORS).map((c) => (
                 <button
                   key={c.value}
                   type="button"
                   className={`edge-color-swatch${edgeColor === c.value ? ' edge-color-swatch--active' : ''}`}
-                  style={{ background: c.value }}
-                  title={c.label}
+                  style={{ background: shown(c.value) }}
+                  title={(drawInfographic && theme.colors[c.value]?.name) || c.label}
                   onClick={() => onLiveUpdate({ color: c.value })}
                 />
               ))}
               <input
                 type="color"
                 className="edge-color-custom"
-                value={edgeColor}
+                value={shown(edgeColor)}
                 onChange={(e) => onLiveUpdate({ color: e.target.value })}
                 title="Color personalizado"
               />
@@ -215,13 +315,15 @@ function EdgePropertiesPanel({ edge, onToggleAsync, onLiveUpdate }: {
 
 
 function GroupPropertiesPanel({
+  infographic,
   node,
   onLiveUpdate,
 }: {
+  infographic: boolean;
   node: SoftwareNode;
   onLiveUpdate: (nodeId: string, patch: Partial<GroupFormData>) => void;
 }) {
-  const data = node.data as unknown as { label: string; color: string; dashed?: boolean; rounded?: boolean; filled?: boolean; labelAlign?: 'left' | 'center' | 'right' };
+  const data = node.data as unknown as { label: string; color: string; dashed?: boolean; rounded?: boolean; filled?: boolean; labelAlign?: 'left' | 'center' | 'right'; tint?: Tint };
   const [form, setForm] = useState<GroupFormData>({
     label: data.label,
     color: data.color,
@@ -229,6 +331,7 @@ function GroupPropertiesPanel({
     rounded: data.rounded !== false,
     filled: data.filled === true,
     labelAlign: data.labelAlign ?? 'left',
+    tint: data.tint,
   });
   const labelRef = useRef<HTMLInputElement>(null);
   const prevNodeIdRef = useRef(node.id);
@@ -236,8 +339,8 @@ function GroupPropertiesPanel({
   useEffect(() => {
     if (node.id === prevNodeIdRef.current) return;
     prevNodeIdRef.current = node.id;
-    const d = node.data as unknown as { label: string; color: string; dashed?: boolean; rounded?: boolean; filled?: boolean; labelAlign?: 'left' | 'center' | 'right' };
-    setForm({ label: d.label, color: d.color, dashed: d.dashed !== false, rounded: d.rounded !== false, filled: d.filled === true, labelAlign: d.labelAlign ?? 'left' });
+    const d = node.data as unknown as { label: string; color: string; dashed?: boolean; rounded?: boolean; filled?: boolean; labelAlign?: 'left' | 'center' | 'right'; tint?: Tint };
+    setForm({ label: d.label, color: d.color, dashed: d.dashed !== false, rounded: d.rounded !== false, filled: d.filled === true, labelAlign: d.labelAlign ?? 'left', tint: d.tint });
   }, [node]);
 
   const update = <K extends keyof GroupFormData>(field: K, value: GroupFormData[K]) => {
@@ -312,6 +415,9 @@ function GroupPropertiesPanel({
               </button>
             </div>
           </div>
+          {infographic ? (
+            <TintField label="Color de fondo" noneLabel="Sin fondo" value={form.tint ?? 'blue'} onChange={(tint) => update('tint', tint)} />
+          ) : (
           <div className="form-field">
             <span>Color</span>
             <div className="group-color-grid">
@@ -334,6 +440,7 @@ function GroupPropertiesPanel({
               />
             </div>
           </div>
+          )}
           <div className="form-field">
             <span>Estilo</span>
             <div className="style-grid">
@@ -383,6 +490,7 @@ function GroupPropertiesPanel({
               </button>
             </div>
           </div>
+          {!infographic && (
           <div className="form-field">
             <span>Fondo</span>
             <div className="style-grid">
@@ -411,6 +519,7 @@ function GroupPropertiesPanel({
               </button>
             </div>
           </div>
+          )}
         </div>
       </div>
     </div>
@@ -418,9 +527,11 @@ function GroupPropertiesPanel({
 }
 
 function NodePropertiesPanel({
+  infographic,
   node,
   onLiveUpdate,
 }: {
+  infographic: boolean;
   node: SoftwareNode;
   onLiveUpdate: (nodeId: string, patch: Partial<NodeFormData>) => void;
 }) {
@@ -434,13 +545,14 @@ function NodePropertiesPanel({
     setForm(buildNodeFormFromNode(node));
   }, [node]);
 
-  const update = <K extends keyof NodeFormData>(field: K, value: NodeFormData[K]) => {
-    setForm((p) => ({ ...p, [field]: value }));
-    onLiveUpdate(node.id, { [field]: value } as Partial<NodeFormData>);
+  const patchForm = (patch: Partial<NodeFormData>) => {
+    setForm((p) => ({ ...p, ...patch }));
+    onLiveUpdate(node.id, patch);
   };
+  const update = <K extends keyof NodeFormData>(field: K, value: NodeFormData[K]) => patchForm({ [field]: value } as Partial<NodeFormData>);
 
   const c = getKindStyle(form.kind);
-  const KindIcon = iconMap[form.kind];
+  const KindIcon = getIconMap(infographic)[form.kind];
 
   return (
     <div className="node-props-panel">
@@ -450,24 +562,35 @@ function NodePropertiesPanel({
         </div>
         <div className="props-header__text">
           <div className="props-header__title">{form.label || 'Sin nombre'}</div>
-          <div className="props-header__subtitle">{form.subtitle || 'Sin tecnología'}</div>
+          <div className="props-header__subtitle">{form.subtitle || (infographic ? 'Tarjeta' : 'Sin tecnología')}</div>
         </div>
       </div>
       <div className="props-body">
         <div className="form-grid">
           <label className="form-field">
             <span>Nombre</span>
-            <input
-              ref={labelRef}
-              value={form.label}
-              onChange={(e) => update('label', e.target.value)}
-              className="form-control"
-              placeholder="Ej: API Gateway…"
-              maxLength={28}
-            />
+            {infographic ? (
+              <textarea
+                value={form.label}
+                onChange={(e) => update('label', e.target.value)}
+                className="form-control"
+                placeholder="Enter para pasar a otra línea"
+                rows={2}
+                maxLength={60}
+              />
+            ) : (
+              <input
+                ref={labelRef}
+                value={form.label}
+                onChange={(e) => update('label', e.target.value)}
+                className="form-control"
+                placeholder="Ej: API Gateway…"
+                maxLength={28}
+              />
+            )}
           </label>
           <label className="form-field">
-            <span>Tecnología</span>
+            <span>{infographic ? 'Subtítulo (opcional)' : 'Tecnología'}</span>
             <input
               value={form.subtitle}
               onChange={(e) => update('subtitle', e.target.value)}
@@ -495,6 +618,7 @@ function NodePropertiesPanel({
               </div>
             </div>
           </div>
+          {infographic && <InfographicCardFields form={form} onChange={patchForm} />}
         </div>
       </div>
     </div>
@@ -502,21 +626,23 @@ function NodePropertiesPanel({
 }
 
 function LabelPropertiesPanel({
+  infographic,
   node,
   onLiveUpdate,
 }: {
+  infographic: boolean;
   node: SoftwareNode;
   onLiveUpdate: (nodeId: string, patch: Partial<LabelFormData>) => void;
 }) {
-  const data = node.data as unknown as { text: string; color: string; rotation: number; bold?: boolean };
-  const [form, setForm] = useState<LabelFormData>({ text: data.text, color: data.color, rotation: data.rotation ?? 0, bold: data.bold ?? false });
+  const data = node.data as unknown as { text: string; color: string; rotation: number; bold?: boolean; tint?: Tint };
+  const [form, setForm] = useState<LabelFormData>({ text: data.text, color: data.color, rotation: data.rotation ?? 0, bold: data.bold ?? false, tint: data.tint });
   const prevNodeIdRef = useRef(node.id);
 
   useEffect(() => {
     if (node.id === prevNodeIdRef.current) return;
     prevNodeIdRef.current = node.id;
-    const d = node.data as unknown as { text: string; color: string; rotation: number; bold?: boolean };
-    setForm({ text: d.text, color: d.color, rotation: d.rotation ?? 0, bold: d.bold ?? false });
+    const d = node.data as unknown as { text: string; color: string; rotation: number; bold?: boolean; tint?: Tint };
+    setForm({ text: d.text, color: d.color, rotation: d.rotation ?? 0, bold: d.bold ?? false, tint: d.tint });
   }, [node]);
 
   const update = <K extends keyof LabelFormData>(field: K, value: LabelFormData[K]) => {
@@ -559,6 +685,9 @@ function LabelPropertiesPanel({
               </button>
             </div>
           </label>
+          {infographic ? (
+            <TintField label="Color" noneLabel="Blanco" value={form.tint ?? 'yellow'} onChange={(tint) => update('tint', tint)} />
+          ) : (
           <div className="form-field">
             <span>Color</span>
             <div className="group-color-grid">
@@ -581,6 +710,7 @@ function LabelPropertiesPanel({
               />
             </div>
           </div>
+          )}
           <div className="form-field">
             <span>Rotación</span>
             <div className="rotation-presets">
@@ -796,7 +926,7 @@ function C4BoundaryPropertiesPanel({
   );
 }
 
-export function PalettePanel({ selectedNode, selectedEdge, toggleEdgeAsync, liveUpdateNode, liveUpdateGroup, liveUpdateLabel, liveUpdateC4, liveUpdateEdge }: PalettePanelProps) {
+export function PalettePanel({ infographic, selectedNode, selectedEdge, toggleEdgeAsync, liveUpdateNode, liveUpdateGroup, liveUpdateLabel, liveUpdateC4, liveUpdateEdge }: PalettePanelProps) {
   const nodeType = selectedNode?.type as string | undefined;
   const isSoftwareSelected = nodeType === 'softwareNode' || nodeType === 'iconNode';
   const isGroupSelected = nodeType === 'groupNode';
@@ -829,7 +959,7 @@ export function PalettePanel({ selectedNode, selectedEdge, toggleEdgeAsync, live
   if (isLabelSelected && selectedNode) {
     return (
       <section className="palette-section">
-        <LabelPropertiesPanel node={selectedNode} onLiveUpdate={liveUpdateLabel} />
+        <LabelPropertiesPanel infographic={infographic} node={selectedNode} onLiveUpdate={liveUpdateLabel} />
       </section>
     );
   }
@@ -837,7 +967,7 @@ export function PalettePanel({ selectedNode, selectedEdge, toggleEdgeAsync, live
   if (isGroupSelected && selectedNode) {
     return (
       <section className="palette-section">
-        <GroupPropertiesPanel node={selectedNode} onLiveUpdate={liveUpdateGroup} />
+        <GroupPropertiesPanel infographic={infographic} node={selectedNode} onLiveUpdate={liveUpdateGroup} />
       </section>
     );
   }
@@ -845,7 +975,7 @@ export function PalettePanel({ selectedNode, selectedEdge, toggleEdgeAsync, live
   if (isSoftwareSelected && selectedNode) {
     return (
       <section className="palette-section">
-        <NodePropertiesPanel node={selectedNode} onLiveUpdate={liveUpdateNode} />
+        <NodePropertiesPanel infographic={infographic} node={selectedNode} onLiveUpdate={liveUpdateNode} />
       </section>
     );
   }
@@ -854,6 +984,7 @@ export function PalettePanel({ selectedNode, selectedEdge, toggleEdgeAsync, live
     return (
       <section className="palette-section">
         <EdgePropertiesPanel
+          infographic={infographic}
           edge={selectedEdge}
           onToggleAsync={() => toggleEdgeAsync(selectedEdge.id)}
           onLiveUpdate={(patch) => liveUpdateEdge(selectedEdge.id, patch)}

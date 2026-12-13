@@ -32,11 +32,19 @@ describe('diagramFactory', () => {
   });
 
   it('normalizes invalid node data', () => {
-    const normalized = normalizeNodeData({ label: '', subtitle: '', kind: 'unknown' as never });
+    const normalized = normalizeNodeData({ label: '', kind: 'unknown' as never });
 
     expect(normalized.kind).toBe(NODE_KINDS.BACKEND);
     expect(normalized.label).toBe('Componente sin nombre');
     expect(normalized.subtitle).toBe('Sin tecnología definida');
+  });
+
+  it('keeps an empty subtitle and the infographic card options', () => {
+    const normalized = normalizeNodeData({ label: 'User', subtitle: '', kind: NODE_KINDS.USER, tint: 'pink', layout: 'stack' });
+
+    expect(normalized.subtitle).toBe('');
+    expect(normalized).toMatchObject({ tint: 'pink', layout: 'stack' });
+    expect(normalized).not.toHaveProperty('textSize');
   });
 
   it('builds forms from node and edge', () => {

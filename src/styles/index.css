@@ -3448,7 +3448,7 @@ textarea.form-control {
 
 .edge-shape-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1fr 1fr;
   gap: 6px;
 }
 
@@ -3802,7 +3802,7 @@ textarea.form-control {
   padding: 2px 4px;
   border-radius: 4px;
   font-family: Tahoma, "Segoe UI", Arial, sans-serif;
-  color: #444444;
+  color: var(--ig-on-canvas, #444444);
   white-space: nowrap;
 }
 
@@ -3821,3 +3821,241 @@ textarea.form-control {
   font-size: 12px;
   line-height: 1.3;
 }
+
+/* ══ Visual style "Infografía" ══
+   Everything here is scoped to .canvas-shell--infographic (or ig-* classes that only
+   exist in that style), so the classic look is untouched. */
+
+.canvas-shell--infographic {
+  /* Fonts and colors (--ig-font, --ig-ink…) come from the theme: see infographic.constants.ts */
+  --ig-icon: 44px;
+  --ig-title: 15px;
+}
+.canvas-shell--infographic.canvas--size-compact      { --ig-icon: 37px; --ig-title: 14px; }
+.canvas-shell--infographic.canvas--size-presentation { --ig-icon: 44px; --ig-title: 16.5px; }
+
+.canvas-shell--infographic .ig-card--s { --ig-icon: 37px; --ig-title: 14px; }
+.canvas-shell--infographic .ig-card--m { --ig-icon: 44px; --ig-title: 15px; }
+.canvas-shell--infographic .ig-card--l { --ig-icon: 44px; --ig-title: 16.5px; }
+
+.canvas-shell--infographic .react-flow__node {
+  font-family: var(--ig-font);
+}
+
+/* Cards */
+.canvas-shell--infographic .ig-card {
+  min-width: 0;
+  max-width: 260px;
+  padding: 11px 6px 11px 11px;
+  border: 1.5px solid var(--ig-line);
+  border-radius: var(--ig-radius);
+  background: var(--ig-card);
+  color: var(--ig-ink);
+  box-shadow: none;
+}
+.canvas-shell--infographic .ig-card.software-node--selected { border-color: var(--ig-ink); }
+
+.ig-card .software-node__content {
+  gap: 11px;
+  height: 100%;
+}
+/* Breathing room for cards that size themselves; hand-sized ones use it for the text. */
+.ig-card--row:not(.software-node--resized) .software-node__text { padding-right: 8px; }
+.ig-card--s .software-node__content { gap: 8px; }
+
+.ig-card .software-node__icon {
+  box-sizing: border-box;
+  padding: 0;
+  border: 1px solid var(--ig-badge-line);
+  border-radius: 50%;
+  color: var(--ig-badge-ink);
+}
+.ig-card .software-node__icon > svg { width: 68%; height: 68%; }
+
+/* No circle: the icon itself fills the space */
+.ig-card--bare .software-node__icon { border-color: transparent; color: var(--ig-bare-ink); }
+.ig-card--bare:not(.ig-card--icon) { --ig-icon: 28px; }
+.ig-card--bare .software-node__icon > svg { width: 100%; height: 100%; }
+.ig-card--bare:not(.ig-card--icon) .software-node__content { gap: 8px; }
+
+.canvas-shell--infographic .ig-card .software-node__title {
+  display: block;
+  overflow: visible;
+  color: var(--ig-ink);
+  font-size: var(--ig-title);
+  line-height: 1.22;
+  white-space: pre-line;
+}
+.canvas-shell--infographic .ig-card .software-node__subtitle {
+  overflow: visible;
+  color: var(--ig-muted);
+  font-size: calc(var(--ig-title) - 3px);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.25;
+  white-space: normal;
+}
+
+/* Icon on top */
+.canvas-shell--infographic .ig-card--stack { padding: 9px 10px; }
+.ig-card--stack .software-node__content {
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  text-align: center;
+}
+.ig-card--stack .software-node__text { flex: none; }
+
+/* Only the icon, without a card around it */
+.canvas-shell--infographic .ig-card--icon {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+.canvas-shell--infographic .ig-card--icon.software-node--selected { outline: 1px dashed var(--ig-line); outline-offset: 3px; }
+.ig-card--icon .software-node__icon { width: 100%; height: 100%; }
+
+/* A hand-sized card keeps its size in both visual styles */
+.canvas-shell .software-node--resized {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  height: 100%;
+}
+.canvas-shell:not(.canvas-shell--infographic) .software-node--resized .software-node__content { height: 100%; }
+
+/* Groups: fill and frame are one SVG, for long even dashes */
+.ig-group-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.canvas-shell--infographic .group-node__label {
+  top: 0;
+  margin: -15px 6px 0;
+  height: 30px;
+  padding: 0 13px;
+  border: 1.3px solid var(--ig-title-line);
+  border-radius: var(--ig-title-radius);
+  background: var(--ig-title-fill);
+  color: var(--ig-title-ink) !important;
+  font-family: var(--ig-font);
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+/* Status pills */
+.label-node--resized {
+  display: flex;
+  width: 100%;
+  height: 100%;
+}
+.canvas-shell--infographic .ig-pill {
+  padding: 3px 16px;
+  border: 1.2px solid var(--ig-pill-line);
+  border-radius: var(--ig-pill-radius);
+}
+.ig-pill .label-node__text {
+  color: inherit;
+  font-size: 14px;
+}
+
+/* Connector labels */
+.ig-edge-label {
+  text-align: center;
+  padding: 2px 8px 3px;
+  border: 1.2px solid currentColor;
+  border-radius: 999px;
+  background: var(--ig-link-label);
+  font-family: var(--ig-font);
+  font-size: 12.8px;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: grab;
+  user-select: none;
+}
+.ig-edge-label:active { cursor: grabbing; }
+
+/* Level of detail: an infographic is read as a whole, so its texts never drop out */
+.canvas-shell--infographic .software-node__text { display: block; }
+.canvas-shell--infographic .software-node__subtitle { display: block; }
+
+/* ── Text highlight and icon (both styles) ── */
+
+.text-node--decorated {
+  display: flex;
+  align-items: center;
+  gap: 0.2em;
+  padding: 0 0.28em;
+  border-radius: 6px;
+}
+.text-node--decorated .text-node__text,
+.text-node--decorated .text-node__input { line-height: 1.32; }
+.text-node__icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+}
+
+.text-node__tb-menu--icons {
+  display: grid;
+  right: 0;
+  left: auto;
+  grid-template-columns: repeat(7, 32px);
+  gap: 2px;
+  width: max-content;
+  max-height: 260px;
+  overflow: hidden auto;
+  scrollbar-gutter: stable;
+  background: #ffffff;
+}
+.text-node__tb-icon-none { grid-column: 1 / -1; color: #334155; }
+.text-node__tb-icon-none:hover { background: #f1f5f9; }
+.text-node__tb-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #22223b;
+  cursor: pointer;
+}
+.text-node__tb-icon-btn:hover { background: #f1f5f9; }
+.text-node__tb-icon-btn--active { background: #dbeafe; }
+
+/* ── Controls for the infographic options ── */
+
+.theme-select {
+  height: 26px;
+  padding: 0 4px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #334155;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.theme-select:hover { background: #e2e8f0; }
+
+.size-mode-btn--text {
+  width: auto;
+  padding: 0 9px;
+  font-size: 11px;
+  letter-spacing: 0;
+}
+
+.group-color-swatch--none {
+  border: 1.5px solid #cbd5e1;
+  background: linear-gradient(to top right, #ffffff 46%, #ef4444 46%, #ef4444 54%, #ffffff 54%);
+}
+.group-color-swatch--none.group-color-swatch--active { border-color: #0f172a; }

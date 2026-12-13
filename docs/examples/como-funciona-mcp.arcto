@@ -1,0 +1,924 @@
+{
+  "title": "Cómo funciona un servidor MCP",
+  "nodes": [
+    {
+      "id": "host",
+      "type": "groupNode",
+      "position": {
+        "x": 300,
+        "y": 145
+      },
+      "data": {
+        "label": "Host: Claude, tu IDE…",
+        "color": "#1D5A96",
+        "dashed": true,
+        "rounded": true,
+        "tint": "blue"
+      },
+      "zIndex": -1,
+      "width": 472,
+      "height": 122
+    },
+    {
+      "id": "server",
+      "type": "groupNode",
+      "position": {
+        "x": 300,
+        "y": 340
+      },
+      "data": {
+        "label": "Servidor MCP",
+        "color": "#1D5A96",
+        "dashed": true,
+        "rounded": true,
+        "tint": "lilac"
+      },
+      "zIndex": -1,
+      "width": 472,
+      "height": 156
+    },
+    {
+      "id": "transport",
+      "type": "groupNode",
+      "position": {
+        "x": 28,
+        "y": 340
+      },
+      "data": {
+        "label": "Transporte",
+        "color": "#1D5A96",
+        "dashed": true,
+        "rounded": true,
+        "tint": "peach"
+      },
+      "zIndex": -1,
+      "width": 182,
+      "height": 156
+    },
+    {
+      "id": "systems",
+      "type": "groupNode",
+      "position": {
+        "x": 300,
+        "y": 566
+      },
+      "data": {
+        "label": "Tus sistemas",
+        "color": "#1D5A96",
+        "dashed": true,
+        "rounded": true,
+        "tint": "teal"
+      },
+      "zIndex": -1,
+      "width": 472,
+      "height": 136
+    },
+    {
+      "id": "messages",
+      "type": "groupNode",
+      "position": {
+        "x": 28,
+        "y": 566
+      },
+      "data": {
+        "label": "Mensajes",
+        "color": "#1D5A96",
+        "dashed": true,
+        "rounded": true,
+        "tint": "yellow"
+      },
+      "zIndex": -1,
+      "width": 182,
+      "height": 136
+    },
+    {
+      "id": "steps",
+      "type": "groupNode",
+      "position": {
+        "x": 28,
+        "y": 754
+      },
+      "data": {
+        "label": "Crea el tuyo en 4 pasos",
+        "color": "#1D5A96",
+        "dashed": true,
+        "rounded": true,
+        "tint": "green"
+      },
+      "zIndex": -1,
+      "width": 744,
+      "height": 152
+    },
+    {
+      "id": "code",
+      "type": "groupNode",
+      "position": {
+        "x": 28,
+        "y": 954
+      },
+      "data": {
+        "label": "server.py",
+        "color": "#1D5A96",
+        "dashed": true,
+        "rounded": true,
+        "tint": "grey"
+      },
+      "zIndex": -1,
+      "width": 374,
+      "height": 218
+    },
+    {
+      "id": "config",
+      "type": "groupNode",
+      "position": {
+        "x": 422,
+        "y": 954
+      },
+      "data": {
+        "label": "Configuración del host",
+        "color": "#1D5A96",
+        "dashed": true,
+        "rounded": true,
+        "tint": "grey"
+      },
+      "zIndex": -1,
+      "width": 350,
+      "height": 218
+    },
+    {
+      "id": "title",
+      "type": "textNode",
+      "position": {
+        "x": 21,
+        "y": 17
+      },
+      "data": {
+        "text": "¿Cómo funciona",
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "fontSize": 38,
+        "color": "#22223b",
+        "fontFamily": "inter"
+      }
+    },
+    {
+      "id": "title-hl",
+      "type": "textNode",
+      "position": {
+        "x": 311,
+        "y": 18
+      },
+      "data": {
+        "text": "un servidor MCP?",
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "fontSize": 38,
+        "color": "#22223b",
+        "fontFamily": "inter",
+        "highlight": "#ffe15c",
+        "icon": "mcp_server"
+      }
+    },
+    {
+      "id": "subtitle",
+      "type": "textNode",
+      "position": {
+        "x": 21,
+        "y": 78
+      },
+      "data": {
+        "text": "De la pregunta del usuario a tus datos, y cómo crear el tuyo.",
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "fontSize": 20,
+        "color": "#9a4a20",
+        "fontFamily": "inter"
+      }
+    },
+    {
+      "id": "user",
+      "type": "softwareNode",
+      "position": {
+        "x": 28,
+        "y": 176
+      },
+      "data": {
+        "label": "Usuario",
+        "subtitle": "",
+        "description": "Usuario",
+        "kind": "user",
+        "icon": "user",
+        "tint": "pink",
+        "textSize": "l"
+      },
+      "width": 141,
+      "height": 67
+    },
+    {
+      "id": "llm",
+      "type": "softwareNode",
+      "position": {
+        "x": 320,
+        "y": 176
+      },
+      "data": {
+        "label": "Modelo IA",
+        "subtitle": "",
+        "description": "Modelo IA",
+        "kind": "ai_model",
+        "icon": "ai_model",
+        "tint": "yellow",
+        "textSize": "l"
+      },
+      "width": 165,
+      "height": 67
+    },
+    {
+      "id": "client",
+      "type": "softwareNode",
+      "position": {
+        "x": 587,
+        "y": 176
+      },
+      "data": {
+        "label": "Cliente\nMCP",
+        "subtitle": "",
+        "description": "Cliente MCP",
+        "kind": "webhook",
+        "icon": "webhook",
+        "tint": "lilac",
+        "textSize": "m"
+      },
+      "width": 165,
+      "height": 67
+    },
+    {
+      "id": "tools",
+      "type": "softwareNode",
+      "position": {
+        "x": 314,
+        "y": 368
+      },
+      "data": {
+        "label": "Herramientas",
+        "subtitle": "Ejecutan acciones",
+        "description": "Herramientas",
+        "kind": "ai_tool",
+        "icon": "ai_tool",
+        "tint": "blue",
+        "textSize": "s",
+        "layout": "stack"
+      },
+      "width": 140,
+      "height": 112
+    },
+    {
+      "id": "resources",
+      "type": "softwareNode",
+      "position": {
+        "x": 466,
+        "y": 368
+      },
+      "data": {
+        "label": "Recursos",
+        "subtitle": "Dan contexto",
+        "description": "Recursos",
+        "kind": "knowledge_base",
+        "icon": "knowledge_base",
+        "tint": "teal",
+        "textSize": "s",
+        "layout": "stack"
+      },
+      "width": 140,
+      "height": 112
+    },
+    {
+      "id": "prompts",
+      "type": "softwareNode",
+      "position": {
+        "x": 618,
+        "y": 368
+      },
+      "data": {
+        "label": "Prompts",
+        "subtitle": "Plantillas listas",
+        "description": "Prompts",
+        "kind": "prompt_template",
+        "icon": "prompt_template",
+        "tint": "pink",
+        "textSize": "s",
+        "layout": "stack"
+      },
+      "width": 140,
+      "height": 112
+    },
+    {
+      "id": "db",
+      "type": "softwareNode",
+      "position": {
+        "x": 314,
+        "y": 592
+      },
+      "data": {
+        "label": "Base de datos",
+        "subtitle": "",
+        "description": "Base de datos",
+        "kind": "database",
+        "icon": "database",
+        "tint": "teal",
+        "textSize": "s",
+        "layout": "stack"
+      },
+      "width": 140,
+      "height": 94
+    },
+    {
+      "id": "api",
+      "type": "softwareNode",
+      "position": {
+        "x": 466,
+        "y": 592
+      },
+      "data": {
+        "label": "APIs",
+        "subtitle": "",
+        "description": "APIs",
+        "kind": "api",
+        "icon": "api",
+        "tint": "lilac",
+        "textSize": "s",
+        "layout": "stack"
+      },
+      "width": 140,
+      "height": 94
+    },
+    {
+      "id": "files",
+      "type": "softwareNode",
+      "position": {
+        "x": 618,
+        "y": 592
+      },
+      "data": {
+        "label": "Archivos",
+        "subtitle": "",
+        "description": "Archivos",
+        "kind": "file_storage",
+        "icon": "file_storage",
+        "tint": "peach",
+        "textSize": "s",
+        "layout": "stack"
+      },
+      "width": 140,
+      "height": 94
+    },
+    {
+      "id": "stdio",
+      "type": "labelNode",
+      "position": {
+        "x": 42,
+        "y": 378
+      },
+      "data": {
+        "text": "stdio · local",
+        "color": "#1D5A96",
+        "rotation": 0,
+        "bold": true,
+        "tint": "yellow"
+      },
+      "width": 154,
+      "height": 28
+    },
+    {
+      "id": "http",
+      "type": "labelNode",
+      "position": {
+        "x": 42,
+        "y": 434
+      },
+      "data": {
+        "text": "HTTP · remoto",
+        "color": "#1D5A96",
+        "rotation": 0,
+        "bold": true,
+        "tint": "blue"
+      },
+      "width": 154,
+      "height": 28
+    },
+    {
+      "id": "msg-0",
+      "type": "labelNode",
+      "position": {
+        "x": 42,
+        "y": 590
+      },
+      "data": {
+        "text": "1. server/discover",
+        "color": "#1D5A96",
+        "rotation": 0,
+        "bold": true,
+        "tint": "grey"
+      },
+      "width": 154,
+      "height": 28
+    },
+    {
+      "id": "msg-1",
+      "type": "labelNode",
+      "position": {
+        "x": 42,
+        "y": 625
+      },
+      "data": {
+        "text": "2. tools/list",
+        "color": "#1D5A96",
+        "rotation": 0,
+        "bold": true,
+        "tint": "blue"
+      },
+      "width": 154,
+      "height": 28
+    },
+    {
+      "id": "msg-2",
+      "type": "labelNode",
+      "position": {
+        "x": 42,
+        "y": 660
+      },
+      "data": {
+        "text": "3. tools/call",
+        "color": "#1D5A96",
+        "rotation": 0,
+        "bold": true,
+        "tint": "green"
+      },
+      "width": 154,
+      "height": 28
+    },
+    {
+      "id": "s1",
+      "type": "softwareNode",
+      "position": {
+        "x": 42,
+        "y": 782
+      },
+      "data": {
+        "label": "1. Instala el SDK",
+        "subtitle": "pip install \"mcp[cli]\"",
+        "description": "1. Instala el SDK",
+        "kind": "artifact_registry",
+        "icon": "artifact_registry",
+        "tint": "peach",
+        "textSize": "s",
+        "layout": "stack"
+      },
+      "width": 152,
+      "height": 110
+    },
+    {
+      "id": "s2",
+      "type": "softwareNode",
+      "position": {
+        "x": 230,
+        "y": 782
+      },
+      "data": {
+        "label": "2. Define tools",
+        "subtitle": "Función + tipos",
+        "description": "2. Define tools",
+        "kind": "ai_tool",
+        "icon": "ai_tool",
+        "tint": "blue",
+        "textSize": "s",
+        "layout": "stack"
+      },
+      "width": 152,
+      "height": 110
+    },
+    {
+      "id": "s3",
+      "type": "softwareNode",
+      "position": {
+        "x": 418,
+        "y": 782
+      },
+      "data": {
+        "label": "3. Pruébalo",
+        "subtitle": "MCP Inspector",
+        "description": "3. Pruébalo",
+        "kind": "search_engine",
+        "icon": "search_engine",
+        "tint": "yellow",
+        "textSize": "s",
+        "layout": "stack"
+      },
+      "width": 152,
+      "height": 110
+    },
+    {
+      "id": "s4",
+      "type": "softwareNode",
+      "position": {
+        "x": 606,
+        "y": 782
+      },
+      "data": {
+        "label": "4. Conéctalo",
+        "subtitle": "Regístralo en el host",
+        "description": "4. Conéctalo",
+        "kind": "webhook",
+        "icon": "webhook",
+        "tint": "lilac",
+        "textSize": "s",
+        "layout": "stack"
+      },
+      "width": 152,
+      "height": 110
+    },
+    {
+      "id": "code-text",
+      "type": "textNode",
+      "position": {
+        "x": 44,
+        "y": 982
+      },
+      "data": {
+        "text": "from mcp.server import MCPServer\n\nmcp = MCPServer(\"Clima\")\n\n@mcp.tool()\ndef clima(ciudad: str) -> str:\n    \"\"\"Devuelve el clima de una ciudad.\"\"\"\n    return f\"{ciudad}: 22 °C, soleado\"",
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "fontSize": 12.5,
+        "color": "#22223b",
+        "fontFamily": "jetbrains"
+      }
+    },
+    {
+      "id": "code-note",
+      "type": "textNode",
+      "position": {
+        "x": 44,
+        "y": 1138
+      },
+      "data": {
+        "text": "Pruébalo con: uv run mcp dev server.py",
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "fontSize": 13,
+        "color": "#9a4a20",
+        "fontFamily": "inter"
+      }
+    },
+    {
+      "id": "config-text",
+      "type": "textNode",
+      "position": {
+        "x": 438,
+        "y": 982
+      },
+      "data": {
+        "text": "{\n  \"mcpServers\": {\n    \"clima\": {\n      \"command\": \"uv\",\n      \"args\": [\"run\", \"--with\", \"mcp[cli]\",\n        \"mcp\", \"run\", \"/ruta/server.py\"]\n    }\n  }\n}",
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "fontSize": 12.5,
+        "color": "#22223b",
+        "fontFamily": "jetbrains"
+      }
+    },
+    {
+      "id": "brand",
+      "type": "softwareNode",
+      "position": {
+        "x": 21,
+        "y": 1192
+      },
+      "data": {
+        "label": "Tu marca",
+        "subtitle": "",
+        "description": "Tu marca",
+        "kind": "user",
+        "icon": "user",
+        "tint": "lilac",
+        "textSize": "s",
+        "layout": "icon"
+      },
+      "width": 32,
+      "height": 32
+    },
+    {
+      "id": "brand-name",
+      "type": "textNode",
+      "position": {
+        "x": 62,
+        "y": 1189
+      },
+      "data": {
+        "text": "Tu nombre o marca",
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "fontSize": 15,
+        "color": "#22223b",
+        "fontFamily": "inter"
+      }
+    },
+    {
+      "id": "brand-site",
+      "type": "textNode",
+      "position": {
+        "x": 62,
+        "y": 1208
+      },
+      "data": {
+        "text": "tu-sitio.com",
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "fontSize": 12,
+        "color": "#64748b",
+        "fontFamily": "inter"
+      }
+    },
+    {
+      "id": "source",
+      "type": "textNode",
+      "position": {
+        "x": 546,
+        "y": 1204
+      },
+      "data": {
+        "text": "Según la especificación MCP 2026-07-28",
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "fontSize": 12,
+        "color": "#64748b",
+        "fontFamily": "inter"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "mcp-user-right-1-llm",
+      "source": "user",
+      "sourceHandle": "right-1",
+      "target": "llm",
+      "targetHandle": "left-1",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "Pregunta",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#9a4a20"
+      },
+      "style": {
+        "stroke": "#9a4a20",
+        "strokeWidth": 1.7
+      },
+      "data": {
+        "dashed": true,
+        "shape": "smooth"
+      }
+    },
+    {
+      "id": "mcp-llm-left-3-user",
+      "source": "llm",
+      "sourceHandle": "left-3",
+      "target": "user",
+      "targetHandle": "right-3",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "Respuesta",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#9a4a20"
+      },
+      "style": {
+        "stroke": "#9a4a20",
+        "strokeWidth": 1.7
+      },
+      "data": {
+        "dashed": true,
+        "shape": "smooth",
+        "labelOffset": {
+          "x": 0,
+          "y": 40
+        }
+      }
+    },
+    {
+      "id": "mcp-llm-right-2-client",
+      "source": "llm",
+      "sourceHandle": "right-2",
+      "target": "client",
+      "targetHandle": "left-2",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "Pide usar",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#9a4a20"
+      },
+      "style": {
+        "stroke": "#9a4a20",
+        "strokeWidth": 1.7
+      },
+      "data": {
+        "dashed": true,
+        "shape": "smooth"
+      }
+    },
+    {
+      "id": "mcp-host-bottom-server",
+      "source": "host",
+      "sourceHandle": "bottom",
+      "target": "server",
+      "targetHandle": "top",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "Llamada JSON-RPC",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#9a4a20"
+      },
+      "style": {
+        "stroke": "#9a4a20",
+        "strokeWidth": 1.7
+      },
+      "data": {
+        "dashed": true,
+        "shape": "smooth",
+        "labelOffset": {
+          "x": -147,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": "mcp-server-top-end-host",
+      "source": "server",
+      "sourceHandle": "top-end",
+      "target": "host",
+      "targetHandle": "bottom-end",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "Resultado",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#9a4a20"
+      },
+      "style": {
+        "stroke": "#9a4a20",
+        "strokeWidth": 1.7
+      },
+      "data": {
+        "dashed": true,
+        "shape": "smooth",
+        "labelOffset": {
+          "x": -87,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": "mcp-server-left-transport",
+      "source": "server",
+      "sourceHandle": "left",
+      "target": "transport",
+      "targetHandle": "right",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "Viaja por",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#9a4a20"
+      },
+      "style": {
+        "stroke": "#9a4a20",
+        "strokeWidth": 1.7
+      },
+      "data": {
+        "dashed": true,
+        "shape": "smooth"
+      }
+    },
+    {
+      "id": "mcp-transport-bottom-end-messages",
+      "source": "transport",
+      "sourceHandle": "bottom-end",
+      "target": "messages",
+      "targetHandle": "top-end",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#9a4a20"
+      },
+      "style": {
+        "stroke": "#9a4a20",
+        "strokeWidth": 1.7
+      },
+      "data": {
+        "dashed": true,
+        "shape": "smooth"
+      }
+    },
+    {
+      "id": "mcp-server-bottom-systems",
+      "source": "server",
+      "sourceHandle": "bottom",
+      "target": "systems",
+      "targetHandle": "top",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "Consulta o ejecuta",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#9a4a20"
+      },
+      "style": {
+        "stroke": "#9a4a20",
+        "strokeWidth": 1.7
+      },
+      "data": {
+        "dashed": true,
+        "shape": "smooth"
+      }
+    },
+    {
+      "id": "mcp-s1-right-2-s2",
+      "source": "s1",
+      "sourceHandle": "right-2",
+      "target": "s2",
+      "targetHandle": "left-2",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#9a4a20"
+      },
+      "style": {
+        "stroke": "#9a4a20",
+        "strokeWidth": 1.7
+      },
+      "data": {
+        "dashed": true,
+        "shape": "smooth"
+      }
+    },
+    {
+      "id": "mcp-s2-right-2-s3",
+      "source": "s2",
+      "sourceHandle": "right-2",
+      "target": "s3",
+      "targetHandle": "left-2",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#9a4a20"
+      },
+      "style": {
+        "stroke": "#9a4a20",
+        "strokeWidth": 1.7
+      },
+      "data": {
+        "dashed": true,
+        "shape": "smooth"
+      }
+    },
+    {
+      "id": "mcp-s3-right-2-s4",
+      "source": "s3",
+      "sourceHandle": "right-2",
+      "target": "s4",
+      "targetHandle": "left-2",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#9a4a20"
+      },
+      "style": {
+        "stroke": "#9a4a20",
+        "strokeWidth": 1.7
+      },
+      "data": {
+        "dashed": true,
+        "shape": "smooth"
+      }
+    }
+  ],
+  "scenes": [],
+  "style": "infographic"
+}

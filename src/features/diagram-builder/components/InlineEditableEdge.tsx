@@ -1,14 +1,28 @@
 import { memo, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { BaseEdge, EdgeLabelRenderer, getSmoothStepPath, getStraightPath, Position, useReactFlow, type EdgeProps } from '@xyflow/react';
+import { BaseEdge, EdgeLabelRenderer, getBezierPath, getSmoothStepPath, getStraightPath, Position, useReactFlow, type EdgeProps } from '@xyflow/react';
 import { EdgeEditContext } from './EdgeEditContext';
 import { ANNOTATION_ICON_MAP } from './AnnotationNode';
+import { DEFAULT_CONNECTOR, themeColor } from '../constants/infographic.constants';
+import { useInfographicTheme } from './InfographicThemeContext';
 import type { EdgeAnnotationData } from '../types/diagram.types';
 
 const INSET = 4;
+/** Infographic style: ends that are almost aligned are drawn perfectly straight. */
+const SNAP = 12;
+/** Arrowhead size for a connector `width` px thick, so thick lines never swallow it. */
+const getArrow = (width: number) => {
+  const length = Math.max(11, width * 5.5);
+  return { length, half: length * 0.45 };
+};
+/** Moves the end of a path (its last point) without touching the rest of the route. */
+const withPathEnd = (path: string, x: number, y: number) => path.replace(/(-?[\d.e-]+)([ ,])(-?[\d.e-]+)$/, (_, _x, separator) => `${x}${separator}${y}`);
+const ARROW_ANGLE = { [Position.Left]: 0, [Position.Right]: 180, [Position.Top]: 90, [Position.Bottom]: -90 };
+
+const isVertical = (position: Position) => position === Position.Top || position === Position.Bottom;
 
 export const InlineEditableEdge = memo((props: EdgeProps) => {
   const { id, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, label, markerEnd, style, data } = props;
-  const { setEdges } = useReactFlow();
+  const { setEdges, getZoom } = useReactFlow();
   const dashed = Boolean((data as Record<string, unknown>)?.dashed);
   const annotations = ((data as Record<string, unknown>)?.annotations ?? []) as EdgeAnnotationData[];
   const isC4 = Boolean((data as Record<string, unknown>)?.c4);
@@ -24,7 +38,8 @@ export const InlineEditableEdge = memo((props: EdgeProps) => {
     );
   };
 
-  const { editingEdgeId, onCommit, onCancel, activeEdgeIds, scenePlaybackActive } = useContext(EdgeEditContext);
+  const { editingEdgeId, onCommit, onCancel, activeEdgeIds, scenePlaybackActive, infographic, startEditingEdge, presentationMode } = useContext(EdgeEditContext);
+  const theme = useInfographicTheme();
   const flowAnimated = activeEdgeIds.has(id);
   const dotAnimRef = useRef<SVGAnimateMotionElement>(null);
   const [dotFinished, setDotFinished] = useState(false);
@@ -60,10 +75,14 @@ export const InlineEditableEdge = memo((props: EdgeProps) => {
     return () => el.removeEventListener('endEvent', handleEnd);
   }, [flowAnimated]);
 
-  const edgeStyle = dashed
+  // C4 relationships keep their own notation in both styles.
+  const drawInfographic = infographic && !isC4;
+  const edgeStyle = drawInfographic
+    ? { ...style, stroke: themeColor(theme, style?.stroke ?? DEFAULT_CONNECTOR), strokeDasharray: theme.dashedConnectors || flowAnimated ? '6 4' : 'none', animation: flowAnimated ? 'edge-flow-dash 0.6s linear infinite' : 'none' }
+    : dashed
     ? { ...style, strokeDasharray: '8 5', animation: flowAnimated ? 'edge-flow-dash 0.6s linear infinite' : 'none' }
     : style;
-  const strokeColor = (style as { stroke?: string } | undefined)?.stroke ?? '#94a3b8';
+  const strokeColor = drawInfographic ? edgeStyle?.stroke : style?.stroke ?? '#94a3b8';
   const isEditing = editingEdgeId === id;
   const inputRef = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState(String(label ?? ''));
@@ -76,22 +95,75 @@ export const InlineEditableEdge = memo((props: EdgeProps) => {
   const sY = sourcePosition === Position.Bottom ? sourceY - INSET
            : sourcePosition === Position.Top    ? sourceY + INSET
            : sourceY;
-  const tX = targetPosition === Position.Left   ? targetX + INSET
-           : targetPosition === Position.Right  ? targetX - INSET
-           : targetX;
-  const tY = targetPosition === Position.Top    ? targetY + INSET
-           : targetPosition === Position.Bottom ? targetY - INSET
-           : targetY;
+  let tX = targetPosition === Position.Left   ? targetX + INSET
+         : targetPosition === Position.Right  ? targetX - INSET
+         : targetX;
+  let tY = targetPosition === Position.Top    ? targetY + INSET
+         : targetPosition === Position.Bottom ? targetY - INSET
+         : targetY;
+  if (drawInfographic) {
+    // No inset at the target: the arrowhead stops just short of the card.
+    tX = targetX;
+    tY = targetY;
+    const bothVertical = isVertical(sourcePosition) && isVertical(targetPosition);
+    const bothHorizontal = !isVertical(sourcePosition) && !isVertical(targetPosition);
+    if (bothVertical && Math.abs(tX - sX) <= SNAP) tX = sX;
+    if (bothHorizontal && Math.abs(tY - sY) <= SNAP) tY = sY;
+  }
 
   const shape = (data as Record<string, unknown>)?.shape as string | undefined;
   const [edgePath, labelX, labelY] = shape === 'straight'
     ? getStraightPath({ sourceX: sX, sourceY: sY, targetX: tX, targetY: tY })
+    : shape === 'curve'
+    ? getBezierPath({ sourceX: sX, sourceY: sY, targetX: tX, targetY: tY, sourcePosition, targetPosition })
     : getSmoothStepPath({
         sourceX: sX, sourceY: sY,
         targetX: tX, targetY: tY,
         sourcePosition, targetPosition,
-        borderRadius: shape === 'step' ? 0 : 8,
+        borderRadius: shape === 'step' ? 0 : drawInfographic ? 12 : 8,
       });
+
+  // Drawn here instead of with the shared <marker>, so it follows the infographic color.
+  const arrowAngle = shape === 'straight'
+    ? (Math.atan2(tY - sY, tX - sX) * 180) / Math.PI
+    : ARROW_ANGLE[targetPosition];
+  const arrow = getArrow(Number(style?.strokeWidth) || 1.9);
+  // The line stops at the base of the arrowhead: running to the tip would blunt it.
+  const arrowRadians = (arrowAngle * Math.PI) / 180;
+  const linePath = drawInfographic
+    ? withPathEnd(edgePath, tX - Math.cos(arrowRadians) * (arrow.length - 1), tY - Math.sin(arrowRadians) * (arrow.length - 1))
+    : edgePath;
+
+  // Infographic labels sit above horizontal lines and to the right of vertical ones,
+  // and can be dragged from there.
+  const labelOffset = ((data as Record<string, unknown>)?.labelOffset ?? { x: 0, y: 0 }) as { x: number; y: number };
+  const labelTransform = isVertical(sourcePosition)
+    ? `translate(0, -50%) translate(${labelX + 6 + labelOffset.x}px, ${labelY + labelOffset.y}px)`
+    : `translate(-50%, -50%) translate(${labelX + labelOffset.x}px, ${labelY - 20 + labelOffset.y}px)`;
+
+  const startLabelDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (presentationMode || e.button !== 0) return;
+    e.stopPropagation();
+    const el = e.currentTarget;
+    const start = { x: e.clientX, y: e.clientY };
+    const zoom = getZoom();
+    el.setPointerCapture(e.pointerId);
+    const onMove = (move: PointerEvent) => {
+      const next = {
+        x: Math.round(labelOffset.x + (move.clientX - start.x) / zoom),
+        y: Math.round(labelOffset.y + (move.clientY - start.y) / zoom),
+      };
+      setEdges((current) => current.map((edge) => (edge.id === id ? { ...edge, data: { ...edge.data, labelOffset: next } } : edge)));
+    };
+    const onEnd = () => {
+      el.removeEventListener('pointermove', onMove);
+      el.removeEventListener('pointerup', onEnd);
+      el.removeEventListener('pointercancel', onEnd);
+    };
+    el.addEventListener('pointermove', onMove);
+    el.addEventListener('pointerup', onEnd);
+    el.addEventListener('pointercancel', onEnd);
+  };
 
   // Sync value and focus when editing begins
   useEffect(() => {
@@ -117,7 +189,14 @@ export const InlineEditableEdge = memo((props: EdgeProps) => {
 
   return (
     <>
-      <BaseEdge id={id} path={edgePath} markerEnd={markerEnd} style={edgeStyle} />
+      <BaseEdge id={id} path={linePath} markerEnd={drawInfographic ? undefined : markerEnd} style={edgeStyle} />
+      {drawInfographic && (
+        <path
+          d={`M0 0 ${-arrow.length} ${-arrow.half} ${-arrow.length} ${arrow.half}Z`}
+          transform={`translate(${tX} ${tY}) rotate(${arrowAngle})`}
+          style={{ fill: strokeColor }}
+        />
+      )}
       {flowAnimated && !dotFinished && (
         <circle r="3.5" fill={strokeColor} className="edge-flow-dot">
           <animateMotion
@@ -137,7 +216,7 @@ export const InlineEditableEdge = memo((props: EdgeProps) => {
             className="nodrag nopan"
             style={{
               position: 'absolute',
-              transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`,
+              transform: drawInfographic ? labelTransform : `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`,
               pointerEvents: 'all',
             }}
           >
@@ -150,6 +229,16 @@ export const InlineEditableEdge = memo((props: EdgeProps) => {
               className="edge-label-input"
               style={{ width: inputWidth }}
             />
+          </div>
+        ) : drawInfographic && label ? (
+          <div
+            className="ig-edge-label nodrag nopan"
+            style={{ position: 'absolute', transform: labelTransform, color: strokeColor, pointerEvents: presentationMode ? 'none' : 'all' }}
+            title={presentationMode ? undefined : 'Arrastra para mover · Doble clic para editar'}
+            onPointerDown={startLabelDrag}
+            onDoubleClick={(e) => { e.stopPropagation(); startEditingEdge(id); }}
+          >
+            {String(label)}
           </div>
         ) : label || technology ? (
           <div

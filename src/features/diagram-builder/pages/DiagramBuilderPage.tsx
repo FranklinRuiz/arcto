@@ -5,6 +5,9 @@ import { DiagramCanvas, type SizeMode } from '../components/DiagramCanvas';
 import { LibraryPanel } from '../components/LibraryPanel';
 import { ScenePanel } from '../components/ScenePanel';
 import { Sidebar } from '../components/Sidebar';
+import { InfographicThemeContext } from '../components/InfographicThemeContext';
+import { INFOGRAPHIC_THEMES } from '../constants/infographic.constants';
+import { POD_LIFECYCLE_TEMPLATE } from '../constants/podLifecycle.template';
 import { useDiagramBuilder } from '../hooks/useDiagramBuilder';
 
 const LIBRARY_PANEL_WIDTH = 272;
@@ -72,9 +75,17 @@ export function DiagramBuilderPage() {
     [builder.importJson],
   );
 
+  const handleLoadTemplate = useCallback(() => {
+    builder.loadTemplate(POD_LIFECYCLE_TEMPLATE);
+    setDiagramTitle(POD_LIFECYCLE_TEMPLATE.title);
+  }, [builder.loadTemplate]);
+
   const builderWithOverride = { ...builder, clearSelection: handleClearSelection };
 
+  const theme = INFOGRAPHIC_THEMES[builder.diagramStyle === 'classic' ? 'infographic' : builder.diagramStyle];
+
   return (
+    <InfographicThemeContext.Provider value={theme}>
     <div className="app-layout">
       <AppToolbar
         isLibraryOpen={isLibraryOpen}
@@ -96,6 +107,9 @@ export function DiagramBuilderPage() {
         importJson={handleImport}
         sizeMode={sizeMode}
         onSizeModeChange={setSizeMode}
+        diagramStyle={builder.diagramStyle}
+        onDiagramStyleChange={builder.setDiagramStyle}
+        onLoadTemplate={handleLoadTemplate}
         presentationMode={builder.presentationMode}
         onTogglePresentationMode={builder.togglePresentationMode}
         isSceneOpen={!isSceneCollapsed}
@@ -113,6 +127,7 @@ export function DiagramBuilderPage() {
 
         <Sidebar
           isOpen={isPropertiesOpen}
+          infographic={builder.diagramStyle !== 'classic'}
           selectedNode={builder.selectedNode}
           selectedEdge={builder.selectedEdge}
           toggleEdgeAsync={builder.toggleEdgeAsync}
@@ -146,5 +161,6 @@ export function DiagramBuilderPage() {
         <DiagramCanvas builder={builderWithOverride} sizeMode={sizeMode} />
       </div>
     </div>
+    </InfographicThemeContext.Provider>
   );
 }

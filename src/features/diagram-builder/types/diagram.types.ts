@@ -93,11 +93,43 @@ export const NODE_KINDS = {
   CICD:               'cicd',
   ARTIFACT_REGISTRY:  'artifact_registry',
   IAC:                'iac',
+  // Kubernetes y ciclo de vida
+  API:                'api',
+  ETCD:               'etcd',
+  DOCKER:             'docker',
+  SERVER_NODE:        'server_node',
+  IMAGE_REGISTRY:     'image_registry',
+  NETWORK:            'network',
+  IP_ADDRESS:         'ip_address',
+  STOP:               'stop',
+  CLEANUP:            'cleanup',
+  REMOVE_CONTAINER:   'remove_container',
+  RELEASE_VOLUME:     'release_volume',
+  NETWORK_CLEANUP:    'network_cleanup',
 } as const;
 
 export type NodeKind = (typeof NODE_KINDS)[keyof typeof NODE_KINDS];
 
-export interface SoftwareNodeData extends Record<string, unknown> {
+/** Visual style of the whole diagram. Missing on older diagrams — treated as 'classic'. */
+export type DiagramStyle = 'classic' | InfographicTheme;
+
+/** Themes of the "Infografía" style. 'infographic' is the original comic look and keeps its old name in saved diagrams. */
+export type InfographicTheme = 'infographic' | 'corporate' | 'dark';
+
+/** Fills of the infographic style; each theme gives them its own color. 'none' = no circle / no fill. */
+export type Tint = 'pink' | 'lilac' | 'blue' | 'teal' | 'green' | 'yellow' | 'peach' | 'grey' | 'none';
+
+export type CardLayout = 'row' | 'stack' | 'icon';
+export type CardTextSize = 's' | 'm' | 'l';
+
+/** Card options that only the infographic style draws. */
+export interface InfographicCardOptions {
+  tint?: Tint;
+  layout?: CardLayout;
+  textSize?: CardTextSize;
+}
+
+export interface SoftwareNodeData extends Record<string, unknown>, InfographicCardOptions {
   label: string;
   subtitle: string;
   description: string;
@@ -112,7 +144,7 @@ export interface PaletteItem {
   description: string;
 }
 
-export interface NodeFormData {
+export interface NodeFormData extends InfographicCardOptions {
   label: string;
   subtitle: string;
   description: string;
@@ -132,6 +164,8 @@ export interface GroupNodeData extends Record<string, unknown> {
   rounded?: boolean;
   filled?: boolean;
   labelAlign?: GroupLabelAlign;
+  /** Infographic style only. */
+  tint?: Tint;
 }
 
 export interface GroupFormData {
@@ -141,12 +175,13 @@ export interface GroupFormData {
   rounded?: boolean;
   filled?: boolean;
   labelAlign?: GroupLabelAlign;
+  tint?: Tint;
 }
 
 export type SoftwareNode = Node<SoftwareNodeData, 'softwareNode'>;
 export type IconNode = Node<SoftwareNodeData, 'iconNode'>;
 export type GroupNode = Node<GroupNodeData, 'groupNode'>;
-export type EdgeShape = 'smooth' | 'straight';
+export type EdgeShape = 'smooth' | 'straight' | 'curve';
 export type AlignAxis = 'center-h' | 'center-v';
 
 export interface EdgeAnnotationData {
@@ -156,7 +191,7 @@ export interface EdgeAnnotationData {
   color: string;
   bg: string;
 }
-export type SoftwareEdge = Edge<{ dashed?: boolean; shape?: EdgeShape; annotations?: EdgeAnnotationData[]; c4?: boolean; technology?: string }>;
+export type SoftwareEdge = Edge<{ dashed?: boolean; shape?: EdgeShape; annotations?: EdgeAnnotationData[]; c4?: boolean; technology?: string; labelOffset?: { x: number; y: number } }>;
 
 export interface TextNodeData extends Record<string, unknown> {
   text: string;
@@ -168,6 +203,10 @@ export interface TextNodeData extends Record<string, unknown> {
   fontFamily: 'inter' | 'jetbrains';
   /** Missing on texts created before alignment existed — treated as 'left'. */
   align?: 'left' | 'center' | 'right';
+  /** Marker-style background behind the text. */
+  highlight?: string;
+  /** Icon drawn before the text. */
+  icon?: NodeKind;
 }
 export type TextNode = Node<TextNodeData, 'textNode'>;
 
@@ -176,12 +215,15 @@ export interface LabelNodeData extends Record<string, unknown> {
   color: string;
   rotation: number;
   bold?: boolean;
+  /** Infographic style only. */
+  tint?: Tint;
 }
 export interface LabelFormData {
   text: string;
   color: string;
   rotation: number;
   bold: boolean;
+  tint?: Tint;
 }
 export type LabelNode = Node<LabelNodeData, 'labelNode'>;
 
@@ -253,4 +295,5 @@ export interface DiagramPayload {
   nodes: DiagramNode[];
   edges: SoftwareEdge[];
   scenes?: Scene[];
+  style?: DiagramStyle;
 }

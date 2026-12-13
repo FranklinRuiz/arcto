@@ -3,6 +3,7 @@ import type { ChangeEvent, DragEvent } from 'react';
 import { addEdge, getNodesBounds, getViewportForBounds, MarkerType, reconnectEdge, useEdgesState, useNodesState, type Connection, type Edge, type NodeChange, type ReactFlowInstance, type XYPosition } from '@xyflow/react';
 import { toPng } from 'html-to-image';
 import { INITIAL_EDGES, INITIAL_NODES } from '../constants/diagram.constants';
+import { INFOGRAPHIC_THEMES } from '../constants/infographic.constants';
 import { SoftwareNodeComponent } from '../components/SoftwareNode';
 import { TextNodeComponent } from '../components/TextNode';
 import { IconNodeComponent } from '../components/IconNode';
@@ -13,14 +14,19 @@ import { C4NodeComponent } from '../components/C4Node';
 import { C4BoundaryNodeComponent } from '../components/C4BoundaryNode';
 import { C4TitleNodeComponent } from '../components/C4TitleNode';
 import { findC4Entry, getC4NodeSize } from '../constants/c4.constants';
-import { type AlignAxis, type C4BoundaryData, type C4NodeData, type C4TitleData, type C4PalettePayload, type EdgeFormData, type GroupFormData, type LabelFormData, type NodeFormData, type PaletteItem, type Scene, type SoftwareEdge, type SoftwareNode, type TextNodeData } from '../types/diagram.types';
+import { type AlignAxis, type C4BoundaryData, type C4NodeData, type C4TitleData, type C4PalettePayload, type DiagramPayload, type DiagramStyle, type InfographicTheme, type EdgeFormData, type EdgeShape, type GroupFormData, type LabelFormData, type NodeFormData, type PaletteItem, type Scene, type SoftwareEdge, type SoftwareNode, type TextNodeData } from '../types/diagram.types';
 import { createAnimatedEdge, createAnnotationNode, createC4Boundary, createC4Edge, createC4Node, createC4Title, createGroupNode, createIconNode, createLabelNode, createNode, normalizeNodeData, uid } from '../utils/diagramFactory';
 import { isValidDiagramPayload } from '../utils/diagramValidation';
+import { paintInfographicBackground } from '../utils/pngBackground';
 
 const STORAGE_KEY = 'arcto-diagram';
 const HISTORY_LIMIT = 60;
 
-type HistorySnapshot = { nodes: SoftwareNode[]; edges: SoftwareEdge[] };
+type HistorySnapshot = { nodes: SoftwareNode[]; edges: SoftwareEdge[]; style: DiagramStyle };
+
+function readStyle(value: unknown): DiagramStyle {
+  return typeof value === 'string' && Object.hasOwn(INFOGRAPHIC_THEMES, value) ? (value as InfographicTheme) : 'classic';
+}
 
 /**
  * C4 nodes aren't user-resizable — always re-apply the current default size so
@@ -41,14 +47,15 @@ function applyC4Sizes<T extends { type?: string; data?: unknown }>(nodes: T[]): 
  * measurements). Undo history compares these so that clicking around doesn't
  * create history steps.
  */
-function contentSignature(nodes: SoftwareNode[], edges: SoftwareEdge[]): string {
+function contentSignature(nodes: SoftwareNode[], edges: SoftwareEdge[], style: DiagramStyle): string {
   return JSON.stringify({
+    s: style,
     n: nodes.map(({ selected: _s, dragging: _d, measured: _m, ...rest }) => rest),
     e: edges.map(({ selected: _s, ...rest }) => rest),
   });
 }
 
-function loadFromStorage(): { nodes: SoftwareNode[]; edges: SoftwareEdge[]; scenes: Scene[] } | null {
+function loadFromStorage(): { nodes: SoftwareNode[]; edges: SoftwareEdge[]; scenes: Scene[]; style: DiagramStyle } | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
@@ -59,6 +66,7 @@ function loadFromStorage(): { nodes: SoftwareNode[]; edges: SoftwareEdge[]; scen
       nodes: nodes as SoftwareNode[],
       edges: parsed.edges as SoftwareEdge[],
       scenes: Array.isArray(parsed.scenes) ? parsed.scenes : [],
+      style: readStyle(parsed.style),
     };
   } catch {
     return null;
@@ -69,6 +77,7 @@ export function useDiagramBuilder() {
   const saved = useMemo(() => loadFromStorage(), []);
   const [nodes, setNodes, onNodesChangeBase] = useNodesState<SoftwareNode>(saved?.nodes ?? INITIAL_NODES);
   const [edges, setEdges, onEdgesChange] = useEdgesState<SoftwareEdge>(saved?.edges ?? INITIAL_EDGES);
+  const [diagramStyle, setDiagramStyle] = useState<DiagramStyle>(saved?.style ?? 'classic');
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [rfInstance, setRfInstance] = useState<ReactFlowInstance<SoftwareNode, SoftwareEdge> | null>(null);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
@@ -170,17 +179,17 @@ export function useDiagramBuilder() {
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      const signature = contentSignature(nodes, edges);
+      const signature = contentSignature(nodes, edges, diagramStyle);
       if (signature === historySignatureRef.current) return;
       historyRef.current = historyRef.current.slice(0, historyIndexRef.current + 1);
-      historyRef.current.push({ nodes, edges });
+      historyRef.current.push({ nodes, edges, style: diagramStyle });
       if (historyRef.current.length > HISTORY_LIMIT) historyRef.current.shift();
       historyIndexRef.current = historyRef.current.length - 1;
       historySignatureRef.current = signature;
       syncHistoryFlags();
     }, 500);
     return () => clearTimeout(timer);
-  }, [nodes, edges, syncHistoryFlags]);
+  }, [nodes, edges, diagramStyle, syncHistoryFlags]);
 
   // ── Guardar en localStorage ──
   const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'error'>('saved');
@@ -192,7 +201,7 @@ export function useDiagramBuilder() {
     saveTimer.current = setTimeout(() => {
       isFirstSave.current = false;
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({ nodes, edges, scenes }));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ nodes, edges, scenes, style: diagramStyle }));
         setSaveStatus('saved');
       } catch {
         // Quota exceeded or storage disabled (e.g. private mode).
@@ -200,7 +209,7 @@ export function useDiagramBuilder() {
       }
     }, 600);
     return () => { if (saveTimer.current) clearTimeout(saveTimer.current); };
-  }, [nodes, edges, scenes]);
+  }, [nodes, edges, scenes, diagramStyle]);
 
   /** Adds an empty free-text node and puts it straight into edit mode, ready to type. */
   const addTextNode = useCallback((position: XYPosition) => {
@@ -238,10 +247,11 @@ export function useDiagramBuilder() {
     setSelectedEdgeId(null);
   }, []);
 
-  const openEdgeEditor = useCallback((edge: Edge) => {
+  const startEditingEdge = useCallback((edgeId: string) => {
     if (presentationMode) return;
-    setEditingEdgeId(edge.id);
+    setEditingEdgeId(edgeId);
   }, [presentationMode]);
+  const openEdgeEditor = useCallback((edge: Edge) => startEditingEdge(edge.id), [startEditingEdge]);
 
   const closeEdgeEditor = useCallback(() => {
     setEditingEdgeId(null);
@@ -298,6 +308,13 @@ export function useDiagramBuilder() {
     },
     [nodes, presentationMode, setEdges],
   );
+
+  // Infographic cards read best with just the name, so they start without a subtitle.
+  const createCard = useCallback((item: PaletteItem, position: XYPosition) => {
+    const node = createNode({ item, position });
+    if (diagramStyle !== 'classic') node.data.subtitle = '';
+    return node;
+  }, [diagramStyle]);
 
   const onDragStart = useCallback((event: DragEvent<HTMLButtonElement>, item: PaletteItem) => {
     event.dataTransfer.setData('application/reactflow', JSON.stringify(item));
@@ -391,7 +408,7 @@ export function useDiagramBuilder() {
           setSelectedNodeId(newNode.id);
         } else {
           const item = payload as unknown as PaletteItem;
-          const newNode = createNode({ item, position });
+          const newNode = createCard(item, position);
           setNodes((current) => current.concat(newNode));
           setSelectedNodeId(newNode.id);
         }
@@ -399,7 +416,7 @@ export function useDiagramBuilder() {
         // invalid drop data, ignore
       }
     },
-    [rfInstance, presentationMode, setNodes, setEdges, addTextNode],
+    [rfInstance, presentationMode, setNodes, setEdges, addTextNode, createCard],
   );
 
   const updateEdgeDataById = useCallback(
@@ -415,7 +432,7 @@ export function useDiagramBuilder() {
   );
 
   const liveUpdateEdge = useCallback(
-    (edgeId: string, patch: { label?: string; technology?: string; color?: string; strokeWidth?: number; shape?: 'smooth' | 'straight' }) => {
+    (edgeId: string, patch: { label?: string; technology?: string; color?: string; strokeWidth?: number; shape?: EdgeShape }) => {
       setEdges((current) =>
         current.map((edge) => {
           if (edge.id !== edgeId) return edge;
@@ -577,7 +594,8 @@ export function useDiagramBuilder() {
     historyIndexRef.current = index;
     // Mark the restored content as current so the history effect doesn't
     // record it again (and so it doesn't wipe the redo steps).
-    historySignatureRef.current = contentSignature(snapshot.nodes, snapshot.edges);
+    historySignatureRef.current = contentSignature(snapshot.nodes, snapshot.edges, snapshot.style);
+    setDiagramStyle(snapshot.style);
     setNodes(snapshot.nodes.map((n) => (n.selected ? { ...n, selected: false } : n)));
     setEdges(snapshot.edges.map((e) => (e.selected ? { ...e, selected: false } : e)));
     setSelectedNodeId(null);
@@ -825,17 +843,17 @@ export function useDiagramBuilder() {
         setSelectedNodeId(newNode.id);
       } else {
         const item = payload as PaletteItem;
-        const newNode = createNode({ item, position });
+        const newNode = createCard(item, position);
         setNodes((current) => current.concat(newNode));
         setSelectedNodeId(newNode.id);
       }
     },
-    [rfInstance, presentationMode, setNodes, addTextNode],
+    [rfInstance, presentationMode, setNodes, addTextNode, createCard],
   );
 
   const exportJson = useCallback((title = 'diagrama-software') => {
     const safeFilename = title.trim().replace(/[<>:"/\\|?*]/g, '').replace(/\s+/g, '-') || 'diagrama-software';
-    const data = JSON.stringify({ title, nodes, edges, scenes }, null, 2);
+    const data = JSON.stringify({ title, nodes, edges, scenes, style: diagramStyle }, null, 2);
     const blob = new Blob([data], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -843,18 +861,21 @@ export function useDiagramBuilder() {
     link.download = `${safeFilename}.arcto`;
     link.click();
     URL.revokeObjectURL(url);
-  }, [nodes, edges, scenes]);
+  }, [nodes, edges, scenes, diagramStyle]);
 
   const exportPng = useCallback((title = 'diagrama-software') => {
     const viewportEl = document.querySelector('.react-flow__viewport') as HTMLElement | null;
     if (!viewportEl || nodes.length === 0) return;
 
     const safeFilename = title.trim().replace(/[<>:"/\\|?*]/g, '').replace(/\s+/g, '-') || 'diagrama-software';
-    const PADDING = 64;
+    const theme = diagramStyle === 'classic' ? null : INFOGRAPHIC_THEMES[diagramStyle];
+    const PADDING = theme ? 28 : 64;
     const nodesBounds = getNodesBounds(nodes);
     const imageWidth = Math.round(nodesBounds.width + PADDING * 2);
     const imageHeight = Math.round(nodesBounds.height + PADDING * 2);
-    const { x, y, zoom } = getViewportForBounds(nodesBounds, imageWidth, imageHeight, 0.5, 2, 0);
+    const { x, y, zoom } = theme
+      ? { x: PADDING - nodesBounds.x, y: PADDING - nodesBounds.y, zoom: 1 }
+      : getViewportForBounds(nodesBounds, imageWidth, imageHeight, 0.5, 2, 0);
 
     // Arrowheads reference shared <marker> defs via `url('#id')`. That fragment
     // only resolves within the same SVG fragment — but html-to-image rasterizes
@@ -901,17 +922,20 @@ export function useDiagramBuilder() {
     });
     const restoreEdgeStyles = () => restoreEdgePaths.forEach((restore) => restore());
 
+    const pixelRatio = 2;
     toPng(viewportEl, {
       width: imageWidth,
       height: imageHeight,
-      backgroundColor: '#ffffff',
-      pixelRatio: 2,
+      backgroundColor: theme ? undefined : '#ffffff',
+      pixelRatio,
       style: {
         width: `${imageWidth}px`,
         height: `${imageHeight}px`,
         transform: `translate(${x}px, ${y}px) scale(${zoom})`,
       },
-    }).then((dataUrl) => {
+    }).then((dataUrl) => (
+      theme ? paintInfographicBackground(dataUrl, theme, { x, y }, pixelRatio) : dataUrl
+    )).then((dataUrl) => {
       const link = document.createElement('a');
       link.href = dataUrl;
       link.download = `${safeFilename}.png`;
@@ -922,7 +946,32 @@ export function useDiagramBuilder() {
       restoreMarkers();
       restoreEdgeStyles();
     });
-  }, [nodes, showNotice]);
+  }, [nodes, diagramStyle, showNotice]);
+
+  /** Replaces the whole diagram — used by import and by the templates. */
+  const loadDiagram = useCallback((payload: DiagramPayload) => {
+    setNodes(applyC4Sizes(payload.nodes.map((node) => {
+      if (node.type === 'textNode' || node.type === 'groupNode' || node.type === 'labelNode' || node.type === 'annotationNode' || node.type === 'c4Node' || node.type === 'c4Boundary' || node.type === 'c4Title') return node as unknown as SoftwareNode;
+      return { ...node, data: normalizeNodeData(node.data) };
+    }) as SoftwareNode[]));
+    setEdges(payload.edges);
+    setScenes(Array.isArray(payload.scenes) ? payload.scenes : []);
+    setDiagramStyle(readStyle(payload.style));
+    setRecordingSceneId(null);
+    setIsScenePlaying(false);
+    setPlayingSceneId(null);
+    setScenePlaybackIndex(0);
+    setSelectedNodeId(null);
+    setSelectedEdgeId(null);
+    setEditingEdgeId(null);
+  }, [setNodes, setEdges]);
+
+  const loadTemplate = useCallback((payload: DiagramPayload) => {
+    if (presentationMode) return;
+    loadDiagram(payload);
+    // Wait for React Flow to measure the new nodes before framing them.
+    setTimeout(() => rfInstance?.fitView({ padding: 0.04 }), 80);
+  }, [presentationMode, loadDiagram, rfInstance]);
 
   const importJson = useCallback(
     (event: ChangeEvent<HTMLInputElement>, onTitleFound?: (title: string) => void) => {
@@ -942,18 +991,7 @@ export function useDiagramBuilder() {
             onTitleFound?.(parsed.title.trim());
           }
 
-          setNodes(applyC4Sizes(parsed.nodes.map((node) => {
-            if (node.type === 'textNode' || node.type === 'groupNode' || node.type === 'labelNode' || node.type === 'annotationNode' || node.type === 'c4Node' || node.type === 'c4Boundary' || node.type === 'c4Title') return node as unknown as SoftwareNode;
-            return { ...node, data: normalizeNodeData(node.data) };
-          }) as SoftwareNode[]));
-          setEdges(parsed.edges);
-          setScenes(Array.isArray(parsed.scenes) ? parsed.scenes : []);
-          setRecordingSceneId(null);
-          setIsScenePlaying(false);
-          setPlayingSceneId(null);
-          setScenePlaybackIndex(0);
-          setSelectedNodeId(null);
-          setEditingEdgeId(null);
+          loadDiagram(parsed);
         } catch {
           showNotice('No se pudo leer el archivo: no es JSON válido', 3500);
         } finally {
@@ -966,7 +1004,7 @@ export function useDiagramBuilder() {
       };
       reader.readAsText(file);
     },
-    [setNodes, setEdges, showNotice],
+    [loadDiagram, showNotice],
   );
 
   return {
@@ -986,6 +1024,7 @@ export function useDiagramBuilder() {
     onDragOver,
     onDrop,
     openEdgeEditor,
+    startEditingEdge,
     closeEdgeEditor,
     commitInlineEdgeEdit,
     toggleEdgeAsync,
@@ -1001,6 +1040,9 @@ export function useDiagramBuilder() {
     exportJson,
     exportPng,
     importJson,
+    loadTemplate,
+    diagramStyle,
+    setDiagramStyle,
     selectNode,
     selectEdge,
     clearSelection,

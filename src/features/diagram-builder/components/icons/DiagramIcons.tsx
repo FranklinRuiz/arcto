@@ -1,5 +1,6 @@
 import type { PropsWithChildren, ReactElement } from 'react';
 import { NODE_KINDS, type NodeKind } from '../../types/diagram.types';
+import { infographicOverrides, sharedInfographicIcons } from './InfographicIcons';
 import { systemDesignIcons } from './SystemDesignIcons';
 
 type IconProps = { size?: number | string };
@@ -103,4 +104,11 @@ const baseIconMap: Partial<Record<NodeKind, (props: IconProps) => ReactElement>>
 
 /** Icons from the System Design Kit replace the hand-drawn ones wherever the kit has a match. */
 // Every kind has an icon in one of the two maps (checked in icons.test.ts).
-export const iconMap = { ...baseIconMap, ...systemDesignIcons } as Record<NodeKind, (props: IconProps) => ReactElement>;
+export const iconMap = { ...baseIconMap, ...systemDesignIcons, ...sharedInfographicIcons } as Record<NodeKind, (props: IconProps) => ReactElement>;
+
+/** Same map for the infographic style, which redraws a few elements. */
+export const infographicIconMap: typeof iconMap = { ...iconMap, ...infographicOverrides };
+
+export function getIconMap(infographic: boolean): typeof iconMap {
+  return infographic ? infographicIconMap : iconMap;
+}

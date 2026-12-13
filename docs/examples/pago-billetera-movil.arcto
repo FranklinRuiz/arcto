@@ -1,0 +1,1034 @@
+{
+  "title": "Pago con billetera móvil",
+  "nodes": [
+    {
+      "id": "canal",
+      "type": "groupNode",
+      "position": {
+        "x": 30,
+        "y": 462
+      },
+      "data": {
+        "label": "Canal",
+        "color": "#6366f1",
+        "dashed": false,
+        "rounded": false,
+        "labelAlign": "center",
+        "tint": "blue"
+      },
+      "zIndex": -1,
+      "width": 360,
+      "height": 226
+    },
+    {
+      "id": "canal-0",
+      "type": "softwareNode",
+      "position": {
+        "x": 44,
+        "y": 488
+      },
+      "data": {
+        "label": "App de la billetera",
+        "subtitle": "Escanea, muestra y confirma",
+        "description": "App de la billetera",
+        "kind": "mobile",
+        "icon": "mobile",
+        "tint": "none",
+        "textSize": "m"
+      },
+      "width": 332,
+      "height": 56
+    },
+    {
+      "id": "canal-1",
+      "type": "softwareNode",
+      "position": {
+        "x": 44,
+        "y": 552
+      },
+      "data": {
+        "label": "Comercio",
+        "subtitle": "Muestra el QR y recibe el aviso",
+        "description": "Comercio",
+        "kind": "pos",
+        "icon": "pos",
+        "tint": "none",
+        "textSize": "m"
+      },
+      "width": 332,
+      "height": 56
+    },
+    {
+      "id": "canal-2",
+      "type": "softwareNode",
+      "position": {
+        "x": 44,
+        "y": 616
+      },
+      "data": {
+        "label": "API Gateway",
+        "subtitle": "Única entrada, con límites de uso",
+        "description": "API Gateway",
+        "kind": "gateway",
+        "icon": "gateway",
+        "tint": "none",
+        "textSize": "m"
+      },
+      "width": 332,
+      "height": 56
+    },
+    {
+      "id": "nucleo",
+      "type": "groupNode",
+      "position": {
+        "x": 460,
+        "y": 462
+      },
+      "data": {
+        "label": "Núcleo de la billetera",
+        "color": "#6366f1",
+        "dashed": false,
+        "rounded": false,
+        "labelAlign": "center",
+        "tint": "yellow"
+      },
+      "zIndex": -1,
+      "width": 360,
+      "height": 226
+    },
+    {
+      "id": "nucleo-0",
+      "type": "softwareNode",
+      "position": {
+        "x": 474,
+        "y": 488
+      },
+      "data": {
+        "label": "Identidad",
+        "subtitle": "PIN, huella o rostro",
+        "description": "Identidad",
+        "kind": "iam",
+        "icon": "iam",
+        "tint": "none",
+        "textSize": "m"
+      },
+      "width": 332,
+      "height": 56
+    },
+    {
+      "id": "nucleo-1",
+      "type": "softwareNode",
+      "position": {
+        "x": 474,
+        "y": 552
+      },
+      "data": {
+        "label": "Motor antifraude",
+        "subtitle": "Evalúa monto, equipo y hábitos",
+        "description": "Motor antifraude",
+        "kind": "risk",
+        "icon": "risk",
+        "tint": "none",
+        "textSize": "m"
+      },
+      "width": 332,
+      "height": 56
+    },
+    {
+      "id": "nucleo-2",
+      "type": "softwareNode",
+      "position": {
+        "x": 474,
+        "y": 616
+      },
+      "data": {
+        "label": "Libro contable",
+        "subtitle": "Registra cada débito y abono",
+        "description": "Libro contable",
+        "kind": "database",
+        "icon": "database",
+        "tint": "none",
+        "textSize": "m"
+      },
+      "width": 332,
+      "height": 56
+    },
+    {
+      "id": "liquida",
+      "type": "groupNode",
+      "position": {
+        "x": 890,
+        "y": 462
+      },
+      "data": {
+        "label": "Liquidación",
+        "color": "#6366f1",
+        "dashed": false,
+        "rounded": false,
+        "labelAlign": "center",
+        "tint": "green"
+      },
+      "zIndex": -1,
+      "width": 360,
+      "height": 226
+    },
+    {
+      "id": "liquida-0",
+      "type": "softwareNode",
+      "position": {
+        "x": 904,
+        "y": 488
+      },
+      "data": {
+        "label": "Red de pagos",
+        "subtitle": "Conecta billeteras y bancos",
+        "description": "Red de pagos",
+        "kind": "payment_network",
+        "icon": "payment_network",
+        "tint": "none",
+        "textSize": "m"
+      },
+      "width": 332,
+      "height": 56
+    },
+    {
+      "id": "liquida-1",
+      "type": "softwareNode",
+      "position": {
+        "x": 904,
+        "y": 552
+      },
+      "data": {
+        "label": "Banco del comercio",
+        "subtitle": "Abona el dinero",
+        "description": "Banco del comercio",
+        "kind": "bank",
+        "icon": "bank",
+        "tint": "none",
+        "textSize": "m"
+      },
+      "width": 332,
+      "height": 56
+    },
+    {
+      "id": "liquida-2",
+      "type": "softwareNode",
+      "position": {
+        "x": 904,
+        "y": 616
+      },
+      "data": {
+        "label": "Conciliación",
+        "subtitle": "Cuadra los saldos al cierre",
+        "description": "Conciliación",
+        "kind": "batch",
+        "icon": "batch",
+        "tint": "none",
+        "textSize": "m"
+      },
+      "width": 332,
+      "height": 56
+    },
+    {
+      "id": "title",
+      "type": "textNode",
+      "position": {
+        "x": 379,
+        "y": 14
+      },
+      "data": {
+        "text": "Pago con billetera móvil",
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "fontSize": 40,
+        "color": "#0f172a",
+        "fontFamily": "inter",
+        "highlight": "#c9d6ff",
+        "icon": "mobile"
+      }
+    },
+    {
+      "id": "subtitle",
+      "type": "textNode",
+      "position": {
+        "x": 340,
+        "y": 82
+      },
+      "data": {
+        "text": "Del escaneo del QR al comprobante, paso a paso",
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "fontSize": 18,
+        "color": "#6366f1",
+        "fontFamily": "inter",
+        "align": "center"
+      },
+      "width": 600,
+      "height": 30
+    },
+    {
+      "id": "step0",
+      "type": "softwareNode",
+      "position": {
+        "x": 64,
+        "y": 160
+      },
+      "data": {
+        "label": "Escanea el QR",
+        "subtitle": "",
+        "description": "Escanea el QR",
+        "kind": "mobile",
+        "icon": "mobile",
+        "tint": "blue",
+        "layout": "icon"
+      },
+      "width": 92,
+      "height": 92
+    },
+    {
+      "id": "num0",
+      "type": "labelNode",
+      "position": {
+        "x": 30,
+        "y": 152
+      },
+      "data": {
+        "text": "1",
+        "color": "#6366f1",
+        "rotation": 0,
+        "bold": true,
+        "tint": "none"
+      },
+      "width": 44,
+      "height": 26
+    },
+    {
+      "id": "st0",
+      "type": "textNode",
+      "position": {
+        "x": 15,
+        "y": 257
+      },
+      "data": {
+        "text": "Escanea el QR",
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "fontSize": 18,
+        "color": "#0f172a",
+        "fontFamily": "inter",
+        "align": "center"
+      },
+      "width": 190,
+      "height": 28
+    },
+    {
+      "id": "sd0",
+      "type": "textNode",
+      "position": {
+        "x": 15,
+        "y": 284
+      },
+      "data": {
+        "text": "El código trae el\ncomercio y el monto",
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "fontSize": 14,
+        "color": "#64748b",
+        "fontFamily": "inter",
+        "align": "center"
+      },
+      "width": 190,
+      "height": 44
+    },
+    {
+      "id": "step1",
+      "type": "softwareNode",
+      "position": {
+        "x": 276,
+        "y": 222
+      },
+      "data": {
+        "label": "Autoriza",
+        "subtitle": "",
+        "description": "Autoriza",
+        "kind": "iam",
+        "icon": "iam",
+        "tint": "lilac",
+        "layout": "icon"
+      },
+      "width": 92,
+      "height": 92
+    },
+    {
+      "id": "num1",
+      "type": "labelNode",
+      "position": {
+        "x": 242,
+        "y": 214
+      },
+      "data": {
+        "text": "2",
+        "color": "#6366f1",
+        "rotation": 0,
+        "bold": true,
+        "tint": "none"
+      },
+      "width": 44,
+      "height": 26
+    },
+    {
+      "id": "st1",
+      "type": "textNode",
+      "position": {
+        "x": 227,
+        "y": 319
+      },
+      "data": {
+        "text": "Autoriza",
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "fontSize": 18,
+        "color": "#0f172a",
+        "fontFamily": "inter",
+        "align": "center"
+      },
+      "width": 190,
+      "height": 28
+    },
+    {
+      "id": "sd1",
+      "type": "textNode",
+      "position": {
+        "x": 227,
+        "y": 346
+      },
+      "data": {
+        "text": "Confirma con PIN,\nhuella o rostro",
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "fontSize": 14,
+        "color": "#64748b",
+        "fontFamily": "inter",
+        "align": "center"
+      },
+      "width": 190,
+      "height": 44
+    },
+    {
+      "id": "step2",
+      "type": "softwareNode",
+      "position": {
+        "x": 488,
+        "y": 160
+      },
+      "data": {
+        "label": "Se evalúa",
+        "subtitle": "",
+        "description": "Se evalúa",
+        "kind": "risk",
+        "icon": "risk",
+        "tint": "pink",
+        "layout": "icon"
+      },
+      "width": 92,
+      "height": 92
+    },
+    {
+      "id": "num2",
+      "type": "labelNode",
+      "position": {
+        "x": 454,
+        "y": 152
+      },
+      "data": {
+        "text": "3",
+        "color": "#6366f1",
+        "rotation": 0,
+        "bold": true,
+        "tint": "none"
+      },
+      "width": 44,
+      "height": 26
+    },
+    {
+      "id": "st2",
+      "type": "textNode",
+      "position": {
+        "x": 439,
+        "y": 257
+      },
+      "data": {
+        "text": "Se evalúa",
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "fontSize": 18,
+        "color": "#0f172a",
+        "fontFamily": "inter",
+        "align": "center"
+      },
+      "width": 190,
+      "height": 28
+    },
+    {
+      "id": "sd2",
+      "type": "textNode",
+      "position": {
+        "x": 439,
+        "y": 284
+      },
+      "data": {
+        "text": "El antifraude aprueba\no rechaza",
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "fontSize": 14,
+        "color": "#64748b",
+        "fontFamily": "inter",
+        "align": "center"
+      },
+      "width": 190,
+      "height": 44
+    },
+    {
+      "id": "step3",
+      "type": "softwareNode",
+      "position": {
+        "x": 700,
+        "y": 222
+      },
+      "data": {
+        "label": "Se debita",
+        "subtitle": "",
+        "description": "Se debita",
+        "kind": "database",
+        "icon": "database",
+        "tint": "yellow",
+        "layout": "icon"
+      },
+      "width": 92,
+      "height": 92
+    },
+    {
+      "id": "num3",
+      "type": "labelNode",
+      "position": {
+        "x": 666,
+        "y": 214
+      },
+      "data": {
+        "text": "4",
+        "color": "#6366f1",
+        "rotation": 0,
+        "bold": true,
+        "tint": "none"
+      },
+      "width": 44,
+      "height": 26
+    },
+    {
+      "id": "st3",
+      "type": "textNode",
+      "position": {
+        "x": 651,
+        "y": 319
+      },
+      "data": {
+        "text": "Se debita",
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "fontSize": 18,
+        "color": "#0f172a",
+        "fontFamily": "inter",
+        "align": "center"
+      },
+      "width": 190,
+      "height": 28
+    },
+    {
+      "id": "sd3",
+      "type": "textNode",
+      "position": {
+        "x": 651,
+        "y": 346
+      },
+      "data": {
+        "text": "El saldo baja una\nsola vez",
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "fontSize": 14,
+        "color": "#64748b",
+        "fontFamily": "inter",
+        "align": "center"
+      },
+      "width": 190,
+      "height": 44
+    },
+    {
+      "id": "step4",
+      "type": "softwareNode",
+      "position": {
+        "x": 912,
+        "y": 160
+      },
+      "data": {
+        "label": "Se abona",
+        "subtitle": "",
+        "description": "Se abona",
+        "kind": "bank",
+        "icon": "bank",
+        "tint": "peach",
+        "layout": "icon"
+      },
+      "width": 92,
+      "height": 92
+    },
+    {
+      "id": "num4",
+      "type": "labelNode",
+      "position": {
+        "x": 878,
+        "y": 152
+      },
+      "data": {
+        "text": "5",
+        "color": "#6366f1",
+        "rotation": 0,
+        "bold": true,
+        "tint": "none"
+      },
+      "width": 44,
+      "height": 26
+    },
+    {
+      "id": "st4",
+      "type": "textNode",
+      "position": {
+        "x": 863,
+        "y": 257
+      },
+      "data": {
+        "text": "Se abona",
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "fontSize": 18,
+        "color": "#0f172a",
+        "fontFamily": "inter",
+        "align": "center"
+      },
+      "width": 190,
+      "height": 28
+    },
+    {
+      "id": "sd4",
+      "type": "textNode",
+      "position": {
+        "x": 863,
+        "y": 284
+      },
+      "data": {
+        "text": "La red avisa al banco\ndel comercio",
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "fontSize": 14,
+        "color": "#64748b",
+        "fontFamily": "inter",
+        "align": "center"
+      },
+      "width": 190,
+      "height": 44
+    },
+    {
+      "id": "step5",
+      "type": "softwareNode",
+      "position": {
+        "x": 1124,
+        "y": 222
+      },
+      "data": {
+        "label": "Se confirma",
+        "subtitle": "",
+        "description": "Se confirma",
+        "kind": "email",
+        "icon": "email",
+        "tint": "green",
+        "layout": "icon"
+      },
+      "width": 92,
+      "height": 92
+    },
+    {
+      "id": "num5",
+      "type": "labelNode",
+      "position": {
+        "x": 1090,
+        "y": 214
+      },
+      "data": {
+        "text": "6",
+        "color": "#6366f1",
+        "rotation": 0,
+        "bold": true,
+        "tint": "none"
+      },
+      "width": 44,
+      "height": 26
+    },
+    {
+      "id": "st5",
+      "type": "textNode",
+      "position": {
+        "x": 1075,
+        "y": 319
+      },
+      "data": {
+        "text": "Se confirma",
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "fontSize": 18,
+        "color": "#0f172a",
+        "fontFamily": "inter",
+        "align": "center"
+      },
+      "width": 190,
+      "height": 28
+    },
+    {
+      "id": "sd5",
+      "type": "textNode",
+      "position": {
+        "x": 1075,
+        "y": 346
+      },
+      "data": {
+        "text": "Ambos reciben su\ncomprobante",
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "fontSize": 14,
+        "color": "#64748b",
+        "fontFamily": "inter",
+        "align": "center"
+      },
+      "width": 190,
+      "height": 44
+    },
+    {
+      "id": "fail",
+      "type": "textNode",
+      "position": {
+        "x": 30,
+        "y": 752
+      },
+      "data": {
+        "text": "Si algo falla",
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "fontSize": 18,
+        "color": "#dc2626",
+        "fontFamily": "inter"
+      }
+    },
+    {
+      "id": "f0",
+      "type": "labelNode",
+      "position": {
+        "x": 162,
+        "y": 750
+      },
+      "data": {
+        "text": "Sin saldo: se rechaza y no se mueve dinero",
+        "color": "#6366f1",
+        "rotation": 0,
+        "bold": true,
+        "tint": "pink"
+      },
+      "width": 340,
+      "height": 32
+    },
+    {
+      "id": "f1",
+      "type": "labelNode",
+      "position": {
+        "x": 516,
+        "y": 750
+      },
+      "data": {
+        "text": "Sin respuesta: se reintenta con la misma clave",
+        "color": "#6366f1",
+        "rotation": 0,
+        "bold": true,
+        "tint": "yellow"
+      },
+      "width": 366,
+      "height": 32
+    },
+    {
+      "id": "f2",
+      "type": "labelNode",
+      "position": {
+        "x": 896,
+        "y": 750
+      },
+      "data": {
+        "text": "Abono fallido: se devuelve al usuario",
+        "color": "#6366f1",
+        "rotation": 0,
+        "bold": true,
+        "tint": "blue"
+      },
+      "width": 354,
+      "height": 32
+    },
+    {
+      "id": "leg1",
+      "type": "textNode",
+      "position": {
+        "x": 30,
+        "y": 806
+      },
+      "data": {
+        "text": "→ Solicitud",
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "fontSize": 14,
+        "color": "#6366f1",
+        "fontFamily": "inter"
+      }
+    },
+    {
+      "id": "leg2",
+      "type": "textNode",
+      "position": {
+        "x": 135,
+        "y": 806
+      },
+      "data": {
+        "text": "→ Confirmación",
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "fontSize": 14,
+        "color": "#16a34a",
+        "fontFamily": "inter"
+      }
+    },
+    {
+      "id": "brand",
+      "type": "textNode",
+      "position": {
+        "x": 1090,
+        "y": 806
+      },
+      "data": {
+        "text": "Tu nombre o marca",
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "fontSize": 14,
+        "color": "#0f172a",
+        "fontFamily": "inter",
+        "align": "right"
+      },
+      "width": 160,
+      "height": 22
+    }
+  ],
+  "edges": [
+    {
+      "id": "pay-step0-step1-right-2",
+      "source": "step0",
+      "sourceHandle": "right-2",
+      "target": "step1",
+      "targetHandle": "left-2",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#6366f1"
+      },
+      "style": {
+        "stroke": "#6366f1",
+        "strokeWidth": 2.4
+      },
+      "data": {
+        "dashed": true,
+        "shape": "curve"
+      }
+    },
+    {
+      "id": "pay-step1-step2-right-2",
+      "source": "step1",
+      "sourceHandle": "right-2",
+      "target": "step2",
+      "targetHandle": "left-2",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#6366f1"
+      },
+      "style": {
+        "stroke": "#6366f1",
+        "strokeWidth": 2.4
+      },
+      "data": {
+        "dashed": true,
+        "shape": "curve"
+      }
+    },
+    {
+      "id": "pay-step2-step3-right-2",
+      "source": "step2",
+      "sourceHandle": "right-2",
+      "target": "step3",
+      "targetHandle": "left-2",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#6366f1"
+      },
+      "style": {
+        "stroke": "#6366f1",
+        "strokeWidth": 2.4
+      },
+      "data": {
+        "dashed": true,
+        "shape": "curve"
+      }
+    },
+    {
+      "id": "pay-step3-step4-right-2",
+      "source": "step3",
+      "sourceHandle": "right-2",
+      "target": "step4",
+      "targetHandle": "left-2",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#6366f1"
+      },
+      "style": {
+        "stroke": "#6366f1",
+        "strokeWidth": 2.4
+      },
+      "data": {
+        "dashed": true,
+        "shape": "curve"
+      }
+    },
+    {
+      "id": "pay-step4-step5-right-2",
+      "source": "step4",
+      "sourceHandle": "right-2",
+      "target": "step5",
+      "targetHandle": "left-2",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#16a34a"
+      },
+      "style": {
+        "stroke": "#16a34a",
+        "strokeWidth": 2.4
+      },
+      "data": {
+        "dashed": true,
+        "shape": "curve"
+      }
+    },
+    {
+      "id": "pay-canal-nucleo-right",
+      "source": "canal",
+      "sourceHandle": "right",
+      "target": "nucleo",
+      "targetHandle": "left",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#6366f1"
+      },
+      "style": {
+        "stroke": "#6366f1",
+        "strokeWidth": 2.4
+      },
+      "data": {
+        "dashed": true,
+        "shape": "smooth"
+      }
+    },
+    {
+      "id": "pay-nucleo-liquida-right",
+      "source": "nucleo",
+      "sourceHandle": "right",
+      "target": "liquida",
+      "targetHandle": "left",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#6366f1"
+      },
+      "style": {
+        "stroke": "#6366f1",
+        "strokeWidth": 2.4
+      },
+      "data": {
+        "dashed": true,
+        "shape": "smooth"
+      }
+    },
+    {
+      "id": "pay-liquida-canal-bottom",
+      "source": "liquida",
+      "sourceHandle": "bottom",
+      "target": "canal",
+      "targetHandle": "bottom",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "Confirmación",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#16a34a"
+      },
+      "style": {
+        "stroke": "#16a34a",
+        "strokeWidth": 2.4
+      },
+      "data": {
+        "dashed": true,
+        "shape": "smooth",
+        "labelOffset": {
+          "x": -55,
+          "y": 0
+        }
+      }
+    }
+  ],
+  "scenes": [],
+  "style": "infographic"
+}

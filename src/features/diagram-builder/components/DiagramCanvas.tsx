@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Background, BackgroundVariant, ConnectionMode, Controls, ReactFlow, useViewport } from '@xyflow/react';
 import type { useDiagramBuilder } from '../hooks/useDiagramBuilder';
+import { GRID_GAP } from '../constants/infographic.constants';
+import { useInfographicTheme } from './InfographicThemeContext';
 import { EdgeEditContext } from './EdgeEditContext';
 import { InlineEditableEdge } from './InlineEditableEdge';
 
@@ -148,6 +150,9 @@ export function DiagramCanvas({ builder, sizeMode }: DiagramCanvasProps) {
     return completed;
   }, [playingScene, nodeLastSourceIndex, builder.scenePlaybackIndex]);
 
+  const infographic = builder.diagramStyle !== 'classic';
+  const theme = useInfographicTheme();
+
   const edgeEditContext = useMemo(() => ({
     editingEdgeId: builder.editingEdge?.id ?? null,
     onCommit: builder.commitInlineEdgeEdit,
@@ -161,7 +166,9 @@ export function DiagramCanvas({ builder, sizeMode }: DiagramCanvasProps) {
     editingTextNodeId: builder.editingTextNodeId,
     startEditingText: builder.startEditingText,
     stopEditingText: builder.stopEditingText,
-  }), [builder.editingEdge?.id, builder.commitInlineEdgeEdit, builder.closeEdgeEditor, activeNodeIds, activeEdgeIds, arrivalNodeIds, builder.presentationMode, scenePlaybackActive, completedNodeIds, builder.editingTextNodeId, builder.startEditingText, builder.stopEditingText]);
+    startEditingEdge: builder.startEditingEdge,
+    infographic,
+  }), [builder.editingEdge?.id, builder.commitInlineEdgeEdit, builder.closeEdgeEditor, activeNodeIds, activeEdgeIds, arrivalNodeIds, builder.presentationMode, scenePlaybackActive, completedNodeIds, builder.editingTextNodeId, builder.startEditingText, builder.stopEditingText, builder.startEditingEdge, infographic]);
 
   const sizeClass = sizeMode !== 'standard' ? `canvas--size-${sizeMode}` : '';
   const sceneActive = Boolean(builder.recordingSceneId || builder.playingSceneId);
@@ -169,7 +176,8 @@ export function DiagramCanvas({ builder, sizeMode }: DiagramCanvasProps) {
   return (
     <main
       ref={shellRef as React.RefObject<HTMLElement>}
-      className={`canvas-shell${isPanning ? ' canvas-shell--panning' : ''}${sizeClass ? ` ${sizeClass}` : ''}${builder.presentationMode ? ' canvas-shell--presenting' : ''}${sceneActive ? ' canvas-shell--scene-active' : ''}`}
+      className={`canvas-shell${isPanning ? ' canvas-shell--panning' : ''}${sizeClass ? ` ${sizeClass}` : ''}${builder.presentationMode ? ' canvas-shell--presenting' : ''}${sceneActive ? ' canvas-shell--scene-active' : ''}${infographic ? ' canvas-shell--infographic' : ''}`}
+      style={infographic ? (theme.vars as React.CSSProperties) : undefined}
       onMouseDown={(e) => { if (e.button === 2) setIsPanning(true); }}
       onMouseUp={() => setIsPanning(false)}
       onMouseLeave={() => setIsPanning(false)}
@@ -227,7 +235,9 @@ export function DiagramCanvas({ builder, sizeMode }: DiagramCanvasProps) {
           // Delete/Backspace are handled by useDiagramBuilder's shortcut handler.
           deleteKeyCode={null}
         >
-          <Background variant={BackgroundVariant.Lines} gap={27} lineWidth={1} color="#e5e9f0" style={{ backgroundColor: '#ffffff' }} />
+          {infographic
+            ? <Background variant={BackgroundVariant.Lines} gap={GRID_GAP} lineWidth={1} color={theme.grid} style={{ backgroundColor: theme.canvas }} />
+            : <Background variant={BackgroundVariant.Lines} gap={27} lineWidth={1} color="#e5e9f0" style={{ backgroundColor: '#ffffff' }} />}
           <Controls showInteractive={false} />
           <ViewportObserver shellRef={shellRef} />
         </ReactFlow>

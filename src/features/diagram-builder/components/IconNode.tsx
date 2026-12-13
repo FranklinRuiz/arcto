@@ -2,14 +2,14 @@ import { useContext } from 'react';
 import { Check } from 'lucide-react';
 import { Handle, Position, type NodeProps } from '@xyflow/react';
 import type { IconNode } from '../types/diagram.types';
-import { iconMap, ServerIcon } from './icons/DiagramIcons';
+import { getIconMap, ServerIcon } from './icons/DiagramIcons';
 import { getKindStyle } from '../constants/diagram.constants';
 import { EdgeEditContext } from './EdgeEditContext';
 
 export function IconNodeComponent({ id, data, selected }: NodeProps<IconNode>) {
-  const Icon = iconMap[data.icon] ?? ServerIcon;
   const { color, border } = getKindStyle(data.kind);
-  const { activeNodeIds, arrivalNodeIds, scenePlaybackActive, completedNodeIds } = useContext(EdgeEditContext);
+  const { activeNodeIds, arrivalNodeIds, scenePlaybackActive, completedNodeIds, infographic } = useContext(EdgeEditContext);
+  const Icon = getIconMap(infographic)[data.icon] ?? ServerIcon;
   const isBeacon = activeNodeIds.has(id);
   const isArrival = arrivalNodeIds.has(id);
   const isCompleted = completedNodeIds.has(id);
@@ -31,7 +31,7 @@ export function IconNodeComponent({ id, data, selected }: NodeProps<IconNode>) {
       >
         <Icon size="100%" />
       </div>
-      <div className="icon-node__label" style={{ color: '#1e293b' }}>{data.label}</div>
+      <div className="icon-node__label" style={{ color: 'var(--ig-on-canvas, #1e293b)' }}>{data.label}</div>
       {data.subtitle ? <div className="icon-node__subtitle">{data.subtitle}</div> : null}
     </div>
   );

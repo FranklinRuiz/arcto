@@ -2,9 +2,10 @@ import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } fro
 import {
   Activity, AlertTriangle, BrushCleaning, CheckCheck, ChevronRight,
   Download, FileImage, FileJson, Layers, LayoutGrid, Loader2,
-  MoreHorizontal, Redo2, Trash2, Undo2, Upload, Video,
+  LayoutTemplate, MoreHorizontal, Redo2, Trash2, Undo2, Upload, Video,
 } from 'lucide-react';
-import type { AlignAxis } from '../types/diagram.types';
+import { INFOGRAPHIC_THEMES } from '../constants/infographic.constants';
+import type { AlignAxis, DiagramStyle, InfographicTheme } from '../types/diagram.types';
 import type { SizeMode } from './DiagramCanvas';
 
 const ALIGN_ACTIONS: { axis: AlignAxis; title: string; icon: React.ReactNode }[] = [
@@ -36,6 +37,8 @@ const SIZE_MODES: { key: SizeMode; label: string; title: string }[] = [
   { key: 'presentation', label: 'L', title: 'Vista presentación' },
 ];
 
+const THEME_KEYS = Object.keys(INFOGRAPHIC_THEMES) as InfographicTheme[];
+
 interface AppToolbarProps {
   isLibraryOpen: boolean;
   hasSelection: boolean;
@@ -56,6 +59,9 @@ interface AppToolbarProps {
   importJson: (event: ChangeEvent<HTMLInputElement>) => void;
   sizeMode: SizeMode;
   onSizeModeChange: (mode: SizeMode) => void;
+  diagramStyle: DiagramStyle;
+  onDiagramStyleChange: (style: DiagramStyle) => void;
+  onLoadTemplate: () => void;
   presentationMode: boolean;
   onTogglePresentationMode: () => void;
   isSceneOpen: boolean;
@@ -82,18 +88,26 @@ export function AppToolbar({
   importJson,
   sizeMode,
   onSizeModeChange,
+  diagramStyle,
+  onDiagramStyleChange,
+  onLoadTemplate,
   presentationMode,
   onTogglePresentationMode,
   isSceneOpen,
   onToggleScene,
 }: AppToolbarProps) {
+  const isInfographic = diagramStyle !== 'classic';
+  // Going to Clásico and back returns to the theme that was in use.
+  const lastThemeRef = useRef<InfographicTheme>('infographic');
+  if (diagramStyle !== 'classic') lastThemeRef.current = diagramStyle;
   const [isEditingTitle, setIsEditingTitle] = useState(false);
   const [titleDraft, setTitleDraft] = useState(diagramTitle);
   const titleInputRef = useRef<HTMLInputElement>(null);
 
   const [showMoreMenu, setShowMoreMenu] = useState(false);
   const [showExportMenu, setShowExportMenu] = useState(false);
-  const [confirmingClear, setConfirmingClear] = useState(false);
+  // Both menu actions replace the diagram, so each asks for a second click.
+  const [confirming, setConfirming] = useState<'clear' | 'template' | null>(null);
   const confirmTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const moreWrapRef = useRef<HTMLDivElement>(null);
   const exportWrapRef = useRef<HTMLDivElement>(null);
@@ -107,7 +121,7 @@ export function AppToolbar({
     const onOutsideClick = (e: MouseEvent) => {
       if (!moreWrapRef.current?.contains(e.target as Node)) {
         setShowMoreMenu(false);
-        setConfirmingClear(false);
+        setConfirming(null);
         if (confirmTimerRef.current) clearTimeout(confirmTimerRef.current);
       }
     };
@@ -143,16 +157,16 @@ export function AppToolbar({
     if (e.key === 'Escape') cancelTitle();
   };
 
-  const handleClearClick = () => {
+  const confirmThen = (key: 'clear' | 'template', action: () => void) => {
     if (presentationMode) return;
-    if (confirmingClear) {
-      if (confirmTimerRef.current) clearTimeout(confirmTimerRef.current);
-      setConfirmingClear(false);
+    if (confirmTimerRef.current) clearTimeout(confirmTimerRef.current);
+    if (confirming === key) {
+      setConfirming(null);
       setShowMoreMenu(false);
-      clearDiagram();
+      action();
     } else {
-      setConfirmingClear(true);
-      confirmTimerRef.current = setTimeout(() => setConfirmingClear(false), 3000);
+      setConfirming(key);
+      confirmTimerRef.current = setTimeout(() => setConfirming(null), 3000);
     }
   };
 
@@ -282,6 +296,39 @@ export function AppToolbar({
 
         <div className="app-header__div" />
 
+        {/* Visual style */}
+        <div className="size-mode-group" role="group" aria-label="Estilo del diagrama">
+          <button
+            type="button"
+            className={`size-mode-btn size-mode-btn--text${!isInfographic ? ' size-mode-btn--active' : ''}`}
+            title="Estilo clásico: tarjetas técnicas con icono y tecnología"
+            aria-pressed={!isInfographic}
+            onClick={() => onDiagramStyleChange('classic')}
+          >
+            Clásico
+          </button>
+          <button
+            type="button"
+            className={`size-mode-btn size-mode-btn--text${isInfographic ? ' size-mode-btn--active' : ''}`}
+            title="Estilo infografía: tarjetas con icono de color, grupos y conectores con etiqueta"
+            aria-pressed={isInfographic}
+            onClick={() => onDiagramStyleChange(lastThemeRef.current)}
+          >
+            Infografía
+          </button>
+          {isInfographic && (
+            <select
+              className="theme-select"
+              aria-label="Tema de la infografía"
+              title={`Tema: ${INFOGRAPHIC_THEMES[diagramStyle].title}`}
+              value={diagramStyle}
+              onChange={(e) => onDiagramStyleChange(e.target.value as InfographicTheme)}
+            >
+              {THEME_KEYS.map((key) => <option key={key} value={key}>{INFOGRAPHIC_THEMES[key].label}</option>)}
+            </select>
+          )}
+        </div>
+
         {/* Size mode */}
         <div className="size-mode-group" role="group" aria-label="Tamaño de vista">
           {SIZE_MODES.map(({ key, label, title }) => (
@@ -362,11 +409,23 @@ export function AppToolbar({
               <button
                 type="button"
                 role="menuitem"
-                onClick={handleClearClick}
+                onClick={() => confirmThen('template', onLoadTemplate)}
                 disabled={presentationMode}
-                className={`more-menu-item${confirmingClear ? ' more-menu-item--confirm' : ' more-menu-item--danger'}`}
+                className={`more-menu-item${confirming === 'template' ? ' more-menu-item--confirm' : ''}`}
+                title="Infografía editable: ciclo de vida de un Pod de Kubernetes"
               >
-                {confirmingClear
+                {confirming === 'template'
+                  ? <><AlertTriangle size={14} /><span>Reemplaza el diagrama. ¿Confirmar?</span></>
+                  : <><LayoutTemplate size={14} /><span>Plantilla: Pod de Kubernetes</span></>}
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => confirmThen('clear', clearDiagram)}
+                disabled={presentationMode}
+                className={`more-menu-item${confirming === 'clear' ? ' more-menu-item--confirm' : ' more-menu-item--danger'}`}
+              >
+                {confirming === 'clear'
                   ? <><AlertTriangle size={14} /><span>¿Confirmar? Haz clic de nuevo</span></>
                   : <><BrushCleaning size={14} /><span>Limpiar diagrama</span></>}
               </button>

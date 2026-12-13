@@ -1,6 +1,12 @@
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { NodeResizer, useReactFlow, useStore, type NodeProps } from '@xyflow/react';
+import { Highlighter, Shapes } from 'lucide-react';
 import type { TextNode, TextNodeData } from '../types/diagram.types';
+import { PALETTE } from '../constants/diagram.constants';
+import { themeColor, themeHighlight } from '../constants/infographic.constants';
+import { useInfographicTheme } from './InfographicThemeContext';
+import { infographicIconMap } from './icons/DiagramIcons';
+import { textIconOverrides } from './icons/InfographicIcons';
 import { EdgeEditContext } from './EdgeEditContext';
 
 const FONT_SIZES = [10, 12, 14, 16, 18, 20, 24, 28, 32, 40, 48];
@@ -14,7 +20,17 @@ const TEXT_COLORS = [
   { value: '#dc2626', name: 'Rojo' },
   { value: '#ea580c', name: 'Naranja' },
   { value: '#f59e0b', name: 'Ámbar' },
+  { value: '#9a4a20', name: 'Óxido' },
 ];
+
+const HIGHLIGHTS = [
+  { value: '#ffe15c', name: 'Amarillo' },
+  { value: '#bfe6b4', name: 'Verde' },
+  { value: '#c9d6ff', name: 'Azul' },
+  { value: '#fcd3da', name: 'Rosa' },
+];
+
+const TEXT_ICONS = { ...infographicIconMap, ...textIconOverrides };
 
 /** Quick styles. "Nota" matches a brand-new text, so new texts read as "Nota". */
 const TEXT_STYLES: Array<{ id: string; name: string; patch: Pick<TextNodeData, 'fontSize' | 'bold' | 'fontFamily'> }> = [
@@ -30,7 +46,7 @@ const ALIGNS: Array<{ value: NonNullable<TextNodeData['align']>; title: string; 
   { value: 'right',  title: 'Alinear a la derecha',   path: 'M2 4h12M6 8h8M4 12h10' },
 ];
 
-type Menu = 'style' | 'color' | null;
+type Menu = 'style' | 'color' | 'highlight' | 'icon' | null;
 
 function autoHeight(el: HTMLTextAreaElement) {
   el.style.height = 'auto';
@@ -46,7 +62,10 @@ const keepFocus = (action: () => void) => (e: React.MouseEvent) => {
 
 export function TextNodeComponent({ id, data, selected }: NodeProps<TextNode>) {
   const { updateNodeData, deleteElements } = useReactFlow();
-  const { presentationMode, editingTextNodeId, startEditingText, stopEditingText } = useContext(EdgeEditContext);
+  const { presentationMode, editingTextNodeId, startEditingText, stopEditingText, infographic } = useContext(EdgeEditContext);
+  const theme = useInfographicTheme();
+  const color = themeColor(theme, data.color);
+  const highlight = themeHighlight(theme, data.highlight);
   const editing = editingTextNodeId === id && !presentationMode;
   const [draft, setDraft] = useState('');
   const [openMenu, setOpenMenu] = useState<Menu>(null);
@@ -106,7 +125,7 @@ export function TextNodeComponent({ id, data, selected }: NodeProps<TextNode>) {
     if (!editing || !ref.current) return;
     if (!isResized && sizerRef.current) ref.current.style.width = `${sizerRef.current.offsetWidth + 4}px`;
     autoHeight(ref.current);
-  }, [draft, editing, isResized, data.fontSize, data.fontFamily, data.bold, data.italic]);
+  }, [draft, editing, isResized, data.fontSize, data.fontFamily, data.bold, data.italic, infographic]);
 
   // Close an open menu on any click outside the toolbar, or when the toolbar goes away.
   useEffect(() => {
@@ -182,7 +201,9 @@ export function TextNodeComponent({ id, data, selected }: NodeProps<TextNode>) {
 
   const resolvedFont = data.fontFamily === 'jetbrains'
     ? "'JetBrains Mono', monospace"
-    : "Inter, ui-sans-serif, system-ui, sans-serif";
+    : infographic ? 'var(--ig-font)' : "Inter, ui-sans-serif, system-ui, sans-serif";
+  const TextIcon = data.icon ? TEXT_ICONS[data.icon] : undefined;
+  const highlightName = HIGHLIGHTS.find((h) => h.value === data.highlight)?.name;
 
   const textStyle: React.CSSProperties = {
     fontSize: data.fontSize,
@@ -190,7 +211,7 @@ export function TextNodeComponent({ id, data, selected }: NodeProps<TextNode>) {
     fontStyle: data.italic ? 'italic' : 'normal',
     textDecoration: data.underline ? 'underline' : 'none',
     textAlign: align,
-    color: data.color,
+    color,
     fontFamily: resolvedFont,
     whiteSpace: isResized ? 'pre-wrap' : 'pre',
     wordBreak: isResized ? 'break-word' : undefined,
@@ -209,7 +230,9 @@ export function TextNodeComponent({ id, data, selected }: NodeProps<TextNode>) {
         lineStyle={{ borderColor: '#94a3b8', borderWidth: 1, borderStyle: 'dashed' }}
       />
 
-      <div ref={nodeElRef} className={`text-node${selected ? ' text-node--selected' : ''}${isResized ? ' text-node--resized' : ''}`}>
+      <div ref={nodeElRef} className={`text-node${selected ? ' text-node--selected' : ''}${isResized ? ' text-node--resized' : ''}${data.highlight || TextIcon ? ' text-node--decorated' : ''}`}
+        style={{ background: highlight, fontSize: data.fontSize }}
+      >
 
         {showToolbar && (
           <div
@@ -326,11 +349,11 @@ export function TextNodeComponent({ id, data, selected }: NodeProps<TextNode>) {
                 type="button"
                 className={`text-node__tb-swatch-btn${openMenu === 'color' ? ' text-node__tb-select--open' : ''}`}
                 onMouseDown={keepFocus(() => toggleMenu('color'))}
-                title={`Color: ${activeColor?.name ?? data.color}`}
+                title={`Color: ${theme.colors[data.color]?.name ?? activeColor?.name ?? data.color}`}
                 aria-haspopup="menu"
                 aria-expanded={openMenu === 'color'}
               >
-                <span className="text-node__tb-color text-node__tb-color--active" style={{ background: data.color }} />
+                <span className="text-node__tb-color text-node__tb-color--active" style={{ background: color }} />
                 <span className="text-node__tb-chev" aria-hidden>▾</span>
               </button>
               {openMenu === 'color' && (
@@ -344,15 +367,88 @@ export function TextNodeComponent({ id, data, selected }: NodeProps<TextNode>) {
                       className={`text-node__tb-menu-item${data.color === c.value ? ' text-node__tb-menu-item--active' : ''}`}
                       onMouseDown={keepFocus(() => { update({ color: c.value }); setOpenMenu(null); })}
                     >
-                      <span className="text-node__tb-color" style={{ background: c.value }} />
-                      {c.name}
+                      <span className="text-node__tb-color" style={{ background: themeColor(theme, c.value) }} />
+                      {theme.colors[c.value]?.name ?? c.name}
                     </button>
                   ))}
                 </div>
               )}
             </div>
+
+            {/* Highlight */}
+            <div className="text-node__tb-menu-wrap">
+              <button
+                type="button"
+                className={`text-node__tb-swatch-btn${openMenu === 'highlight' ? ' text-node__tb-select--open' : ''}`}
+                onMouseDown={keepFocus(() => toggleMenu('highlight'))}
+                title={`Resaltado: ${highlightName ?? 'ninguno'}`}
+                aria-haspopup="menu"
+                aria-expanded={openMenu === 'highlight'}
+              >
+                <Highlighter size={16} color={highlight ?? 'currentColor'} />
+                <span className="text-node__tb-chev" aria-hidden>▾</span>
+              </button>
+              {openMenu === 'highlight' && (
+                <div className="text-node__tb-menu text-node__tb-menu--colors" role="menu">
+                  {[{ value: undefined, name: 'Ninguno' }, ...HIGHLIGHTS].map((h) => (
+                    <button
+                      key={h.name}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={data.highlight === h.value}
+                      className={`text-node__tb-menu-item${data.highlight === h.value ? ' text-node__tb-menu-item--active' : ''}`}
+                      onMouseDown={keepFocus(() => { update({ highlight: h.value }); setOpenMenu(null); })}
+                    >
+                      <span className="text-node__tb-color" style={{ background: themeHighlight(theme, h.value) ?? 'transparent' }} />
+                      {h.name}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Icon */}
+            <div className="text-node__tb-menu-wrap">
+              <button
+                type="button"
+                className={`text-node__tb-swatch-btn${openMenu === 'icon' ? ' text-node__tb-select--open' : ''}`}
+                onMouseDown={keepFocus(() => toggleMenu('icon'))}
+                title="Icono junto al texto"
+                aria-haspopup="menu"
+                aria-expanded={openMenu === 'icon'}
+              >
+                <Shapes size={16} />
+                <span className="text-node__tb-chev" aria-hidden>▾</span>
+              </button>
+              {openMenu === 'icon' && (
+                <div className="text-node__tb-menu text-node__tb-menu--icons nowheel" role="menu">
+                  <button
+                    type="button"
+                    className="text-node__tb-menu-item text-node__tb-icon-none"
+                    onMouseDown={keepFocus(() => { update({ icon: undefined }); setOpenMenu(null); })}
+                  >Sin icono</button>
+                  {PALETTE.map(({ type, label }) => {
+                    const Icon = TEXT_ICONS[type];
+                    return (
+                      <button
+                        key={type}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={data.icon === type}
+                        aria-label={label}
+                        title={label}
+                        className={`text-node__tb-icon-btn${data.icon === type ? ' text-node__tb-icon-btn--active' : ''}`}
+                        onMouseDown={keepFocus(() => { update({ icon: type }); setOpenMenu(null); })}
+                      ><Icon size={22} /></button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           </div>
         )}
+
+        {TextIcon && <span className="text-node__icon" style={{ color, '--icon-paper': theme.iconPaper ?? highlight ?? theme.canvas } as React.CSSProperties}><TextIcon size="0.9em" /></span>}
 
         {editing && !isResized && (
           <span ref={sizerRef} className="text-node__sizer" style={textStyle} aria-hidden="true">
