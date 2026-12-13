@@ -7,7 +7,7 @@ import { ScenePanel } from '../components/ScenePanel';
 import { Sidebar } from '../components/Sidebar';
 import { InfographicThemeContext } from '../components/InfographicThemeContext';
 import { INFOGRAPHIC_THEMES } from '../constants/infographic.constants';
-import { POD_LIFECYCLE_TEMPLATE } from '../constants/podLifecycle.template';
+import { WALLET_PAYMENT_TEMPLATE } from '../constants/walletPayment.template';
 import { useDiagramBuilder } from '../hooks/useDiagramBuilder';
 
 const LIBRARY_PANEL_WIDTH = 272;
@@ -76,8 +76,8 @@ export function DiagramBuilderPage() {
   );
 
   const handleLoadTemplate = useCallback(() => {
-    builder.loadTemplate(POD_LIFECYCLE_TEMPLATE);
-    setDiagramTitle(POD_LIFECYCLE_TEMPLATE.title);
+    builder.loadTemplate(WALLET_PAYMENT_TEMPLATE);
+    setDiagramTitle(WALLET_PAYMENT_TEMPLATE.title);
   }, [builder.loadTemplate]);
 
   const builderWithOverride = { ...builder, clearSelection: handleClearSelection };

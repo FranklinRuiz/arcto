@@ -110,11 +110,12 @@ Todo diagrama puede verse en dos estilos, que se cambian desde la barra superior
 - **Conectores:** en ángulo, rectos o curvos. La etiqueta se arrastra para moverla y se edita con doble clic.
 - El estilo y el tema **se guardan con el diagrama**, se pueden deshacer y se respetan al exportar el PNG. Los colores personalizados no cambian con el tema.
 
-**Plantilla incluida:** menú **⋯ → Plantilla: Pod de Kubernetes**, una infografía editable del ciclo de vida de un Pod.
+**Plantilla incluida:** menú **⋯ → Plantilla: Pago entre billeteras**, una infografía editable de cómo llega un pago de un banco a otro en Perú. Usa billeteras y bancos genéricos, y sigue los pasos de la Circular 0017-2026-BCRP.
 
 Infografías de ejemplo listas para **Importar**:
 
 - [`docs/examples/como-funciona-mcp.arcto`](docs/examples/como-funciona-mcp.arcto): cómo funciona un servidor MCP y cómo crear el tuyo
+- [`docs/examples/ciclo-de-vida-pod.arcto`](docs/examples/ciclo-de-vida-pod.arcto): ciclo de vida de un Pod de Kubernetes
 - [`docs/examples/pago-billetera-movil.arcto`](docs/examples/pago-billetera-movil.arcto): pago con billetera móvil, del QR al comprobante
 
 ### Lienzo interactivo
@@ -236,7 +237,7 @@ src/
 │       │   ├── c4.constants.ts          # paleta y colores C4
 │       │   ├── diagram.constants.ts
 │       │   ├── infographic.constants.ts # temas: colores, letra y conectores
-│       │   └── podLifecycle.template.ts # plantilla del Pod de Kubernetes
+│       │   └── walletPayment.template.ts # plantilla del pago entre billeteras
 │       ├── hooks/
 │       │   ├── useDiagramBuilder.ts     # lógica central del editor
 │       │   └── useOutsidePress.ts       # cerrar menús al hacer clic fuera
@@ -254,7 +255,7 @@ src/
 │           ├── icons.test.ts
 │           ├── infographicThemes.test.ts
 │           ├── kindSearch.test.ts
-│           └── podLifecycleTemplate.test.ts
+│           └── walletPaymentTemplate.test.ts
 └── styles/index.css
 ```
 

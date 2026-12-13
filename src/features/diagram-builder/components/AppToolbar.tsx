@@ -413,11 +413,11 @@ export function AppToolbar({
                 onClick={() => confirmThen('template', onLoadTemplate)}
                 disabled={presentationMode}
                 className={`more-menu-item${confirming === 'template' ? ' more-menu-item--confirm' : ''}`}
-                title="Infografía editable: ciclo de vida de un Pod de Kubernetes"
+                title="Infografía editable: cómo llega un pago de un banco a otro en Perú"
               >
                 {confirming === 'template'
                   ? <><AlertTriangle size={14} /><span>Reemplaza el diagrama. ¿Confirmar?</span></>
-                  : <><LayoutTemplate size={14} /><span>Plantilla: Pod de Kubernetes</span></>}
+                  : <><LayoutTemplate size={14} /><span>Plantilla: Pago entre billeteras</span></>}
               </button>
               <button
                 type="button"

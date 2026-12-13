@@ -1,0 +1,969 @@
+{
+  "title": "Ciclo de vida de un Pod",
+  "style": "infographic",
+  "scenes": [],
+  "nodes": [
+    {
+      "id": "nodes",
+      "type": "groupNode",
+      "position": {
+        "x": 28,
+        "y": 242
+      },
+      "width": 182,
+      "height": 85,
+      "zIndex": -1,
+      "data": {
+        "label": "Nodes",
+        "color": "#1D5A96",
+        "dashed": true,
+        "rounded": true,
+        "tint": "blue"
+      }
+    },
+    {
+      "id": "sandbox",
+      "type": "groupNode",
+      "position": {
+        "x": 240,
+        "y": 461
+      },
+      "width": 320,
+      "height": 193,
+      "zIndex": -1,
+      "data": {
+        "label": "Pod sandbox",
+        "color": "#1D5A96",
+        "dashed": true,
+        "rounded": true,
+        "tint": "peach"
+      }
+    },
+    {
+      "id": "stages",
+      "type": "groupNode",
+      "position": {
+        "x": 613,
+        "y": 461
+      },
+      "width": 159,
+      "height": 193,
+      "zIndex": -1,
+      "data": {
+        "label": "Pod stages",
+        "color": "#1D5A96",
+        "dashed": true,
+        "rounded": true,
+        "tint": "lilac"
+      }
+    },
+    {
+      "id": "cleanup-steps",
+      "type": "groupNode",
+      "position": {
+        "x": 28,
+        "y": 827
+      },
+      "width": 744,
+      "height": 104,
+      "zIndex": -1,
+      "data": {
+        "label": "",
+        "color": "#1D5A96",
+        "dashed": true,
+        "rounded": true,
+        "tint": "green"
+      }
+    },
+    {
+      "id": "title",
+      "type": "textNode",
+      "position": {
+        "x": 21,
+        "y": 17
+      },
+      "data": {
+        "text": "The Lifecycle of a",
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "fontSize": 38,
+        "color": "#22223b",
+        "fontFamily": "inter"
+      }
+    },
+    {
+      "id": "title-highlight",
+      "type": "textNode",
+      "position": {
+        "x": 374,
+        "y": 18
+      },
+      "data": {
+        "text": "Kubernetes Pod",
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "fontSize": 38,
+        "color": "#22223b",
+        "fontFamily": "inter",
+        "highlight": "#ffe15c",
+        "icon": "kubernetes"
+      }
+    },
+    {
+      "id": "subtitle",
+      "type": "textNode",
+      "position": {
+        "x": 21,
+        "y": 78
+      },
+      "data": {
+        "text": "From manifest to cleanup, step by step.",
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "fontSize": 21,
+        "color": "#9a4a20",
+        "fontFamily": "inter"
+      }
+    },
+    {
+      "id": "user",
+      "type": "softwareNode",
+      "position": {
+        "x": 28,
+        "y": 128
+      },
+      "width": 141,
+      "height": 67,
+      "data": {
+        "label": "User",
+        "subtitle": "",
+        "description": "",
+        "kind": "user",
+        "icon": "user",
+        "tint": "pink",
+        "textSize": "l"
+      }
+    },
+    {
+      "id": "api",
+      "type": "softwareNode",
+      "position": {
+        "x": 313,
+        "y": 128
+      },
+      "width": 175,
+      "height": 67,
+      "data": {
+        "label": "API Server",
+        "subtitle": "",
+        "description": "",
+        "kind": "api",
+        "icon": "api",
+        "tint": "lilac",
+        "textSize": "l"
+      }
+    },
+    {
+      "id": "etcd",
+      "type": "softwareNode",
+      "position": {
+        "x": 639,
+        "y": 128
+      },
+      "width": 133,
+      "height": 67,
+      "data": {
+        "label": "etcd",
+        "subtitle": "",
+        "description": "",
+        "kind": "etcd",
+        "icon": "etcd",
+        "tint": "teal",
+        "textSize": "l"
+      }
+    },
+    {
+      "id": "scheduler",
+      "type": "softwareNode",
+      "position": {
+        "x": 313,
+        "y": 251
+      },
+      "width": 175,
+      "height": 67,
+      "data": {
+        "label": "Scheduler",
+        "subtitle": "",
+        "description": "",
+        "kind": "scheduler",
+        "icon": "scheduler",
+        "tint": "peach",
+        "textSize": "l"
+      }
+    },
+    {
+      "id": "node-1",
+      "type": "softwareNode",
+      "position": {
+        "x": 49,
+        "y": 267
+      },
+      "width": 36,
+      "height": 36,
+      "data": {
+        "label": "Node 1",
+        "subtitle": "",
+        "description": "",
+        "kind": "server_node",
+        "icon": "server_node",
+        "tint": "none",
+        "textSize": "m",
+        "layout": "icon"
+      }
+    },
+    {
+      "id": "node-2",
+      "type": "softwareNode",
+      "position": {
+        "x": 101,
+        "y": 267
+      },
+      "width": 36,
+      "height": 36,
+      "data": {
+        "label": "Node 2",
+        "subtitle": "",
+        "description": "",
+        "kind": "server_node",
+        "icon": "server_node",
+        "tint": "none",
+        "textSize": "m",
+        "layout": "icon"
+      }
+    },
+    {
+      "id": "node-3",
+      "type": "softwareNode",
+      "position": {
+        "x": 153,
+        "y": 267
+      },
+      "width": 36,
+      "height": 36,
+      "data": {
+        "label": "Node 3",
+        "subtitle": "",
+        "description": "",
+        "kind": "server_node",
+        "icon": "server_node",
+        "tint": "none",
+        "textSize": "m",
+        "layout": "icon"
+      }
+    },
+    {
+      "id": "kubelet",
+      "type": "softwareNode",
+      "position": {
+        "x": 337,
+        "y": 355
+      },
+      "width": 126,
+      "height": 47,
+      "data": {
+        "label": "Kubelet",
+        "subtitle": "",
+        "description": "",
+        "kind": "kubernetes",
+        "icon": "kubernetes",
+        "tint": "blue",
+        "textSize": "m"
+      }
+    },
+    {
+      "id": "registry",
+      "type": "softwareNode",
+      "position": {
+        "x": 28,
+        "y": 506
+      },
+      "width": 104,
+      "height": 104,
+      "data": {
+        "label": "Image\nregistry",
+        "subtitle": "",
+        "description": "",
+        "kind": "image_registry",
+        "icon": "image_registry",
+        "tint": "peach",
+        "textSize": "m",
+        "layout": "stack"
+      }
+    },
+    {
+      "id": "runtime",
+      "type": "softwareNode",
+      "position": {
+        "x": 250,
+        "y": 491
+      },
+      "width": 145,
+      "height": 68,
+      "data": {
+        "label": "Container\nruntime",
+        "subtitle": "",
+        "description": "",
+        "kind": "container",
+        "icon": "container",
+        "tint": "blue",
+        "textSize": "s"
+      }
+    },
+    {
+      "id": "volumes",
+      "type": "softwareNode",
+      "position": {
+        "x": 404,
+        "y": 491
+      },
+      "width": 146,
+      "height": 68,
+      "data": {
+        "label": "Prepare\nvolumes",
+        "subtitle": "",
+        "description": "",
+        "kind": "database",
+        "icon": "database",
+        "tint": "teal",
+        "textSize": "s"
+      }
+    },
+    {
+      "id": "namespace",
+      "type": "softwareNode",
+      "position": {
+        "x": 250,
+        "y": 571
+      },
+      "width": 145,
+      "height": 68,
+      "data": {
+        "label": "Network\nnamespace",
+        "subtitle": "",
+        "description": "",
+        "kind": "network",
+        "icon": "network",
+        "tint": "lilac",
+        "textSize": "s"
+      }
+    },
+    {
+      "id": "ip",
+      "type": "softwareNode",
+      "position": {
+        "x": 404,
+        "y": 571
+      },
+      "width": 146,
+      "height": 68,
+      "data": {
+        "label": "IP address\nallocation",
+        "subtitle": "",
+        "description": "",
+        "kind": "ip_address",
+        "icon": "ip_address",
+        "tint": "peach",
+        "textSize": "s"
+      }
+    },
+    {
+      "id": "pending",
+      "type": "labelNode",
+      "position": {
+        "x": 629,
+        "y": 484
+      },
+      "width": 127,
+      "height": 27,
+      "data": {
+        "text": "Pending",
+        "color": "#7A5A22",
+        "rotation": 0,
+        "bold": true,
+        "tint": "yellow"
+      }
+    },
+    {
+      "id": "running",
+      "type": "labelNode",
+      "position": {
+        "x": 629,
+        "y": 516.5
+      },
+      "width": 127,
+      "height": 27,
+      "data": {
+        "text": "Running",
+        "color": "#1D5A96",
+        "rotation": 0,
+        "bold": true,
+        "tint": "blue"
+      }
+    },
+    {
+      "id": "succeeded",
+      "type": "labelNode",
+      "position": {
+        "x": 629,
+        "y": 549
+      },
+      "width": 127,
+      "height": 27,
+      "data": {
+        "text": "Succeeded",
+        "color": "#0B6152",
+        "rotation": 0,
+        "bold": true,
+        "tint": "green"
+      }
+    },
+    {
+      "id": "failed",
+      "type": "labelNode",
+      "position": {
+        "x": 629,
+        "y": 581.5
+      },
+      "width": 127,
+      "height": 27,
+      "data": {
+        "text": "Failed",
+        "color": "#8C3B3B",
+        "rotation": 0,
+        "bold": true,
+        "tint": "pink"
+      }
+    },
+    {
+      "id": "unknown",
+      "type": "labelNode",
+      "position": {
+        "x": 629,
+        "y": 614
+      },
+      "width": 127,
+      "height": 27,
+      "data": {
+        "text": "Unknown",
+        "color": "#5B6472",
+        "rotation": 0,
+        "bold": true,
+        "tint": "grey"
+      }
+    },
+    {
+      "id": "container-1",
+      "type": "softwareNode",
+      "position": {
+        "x": 28,
+        "y": 664
+      },
+      "width": 153,
+      "height": 47,
+      "data": {
+        "label": "Container",
+        "subtitle": "",
+        "description": "",
+        "kind": "docker",
+        "icon": "docker",
+        "tint": "none",
+        "textSize": "m"
+      }
+    },
+    {
+      "id": "container-2",
+      "type": "softwareNode",
+      "position": {
+        "x": 28,
+        "y": 768
+      },
+      "width": 153,
+      "height": 47,
+      "data": {
+        "label": "Container",
+        "subtitle": "",
+        "description": "",
+        "kind": "docker",
+        "icon": "docker",
+        "tint": "none",
+        "textSize": "m"
+      }
+    },
+    {
+      "id": "termination",
+      "type": "softwareNode",
+      "position": {
+        "x": 305,
+        "y": 706
+      },
+      "width": 190,
+      "height": 67,
+      "data": {
+        "label": "Termination",
+        "subtitle": "",
+        "description": "",
+        "kind": "stop",
+        "icon": "stop",
+        "tint": "pink",
+        "textSize": "l"
+      }
+    },
+    {
+      "id": "cleanup",
+      "type": "softwareNode",
+      "position": {
+        "x": 609,
+        "y": 706
+      },
+      "width": 163,
+      "height": 67,
+      "data": {
+        "label": "Clean up\nresources",
+        "subtitle": "",
+        "description": "",
+        "kind": "cleanup",
+        "icon": "cleanup",
+        "tint": "yellow",
+        "textSize": "m"
+      }
+    },
+    {
+      "id": "remove-containers",
+      "type": "softwareNode",
+      "position": {
+        "x": 46,
+        "y": 845
+      },
+      "width": 222,
+      "height": 68,
+      "data": {
+        "label": "Remove\ncontainers",
+        "subtitle": "",
+        "description": "",
+        "kind": "remove_container",
+        "icon": "remove_container",
+        "tint": "blue",
+        "textSize": "s"
+      }
+    },
+    {
+      "id": "release-volumes",
+      "type": "softwareNode",
+      "position": {
+        "x": 289,
+        "y": 845
+      },
+      "width": 222,
+      "height": 68,
+      "data": {
+        "label": "Release\nvolumes",
+        "subtitle": "",
+        "description": "",
+        "kind": "release_volume",
+        "icon": "release_volume",
+        "tint": "teal",
+        "textSize": "s"
+      }
+    },
+    {
+      "id": "clean-network",
+      "type": "softwareNode",
+      "position": {
+        "x": 532,
+        "y": 845
+      },
+      "width": 222,
+      "height": 68,
+      "data": {
+        "label": "Clean up network\ninterface",
+        "subtitle": "",
+        "description": "",
+        "kind": "network_cleanup",
+        "icon": "network_cleanup",
+        "tint": "lilac",
+        "textSize": "s"
+      }
+    },
+    {
+      "id": "brand",
+      "type": "softwareNode",
+      "position": {
+        "x": 21,
+        "y": 957
+      },
+      "width": 32,
+      "height": 32,
+      "data": {
+        "label": "Tu marca",
+        "subtitle": "",
+        "description": "",
+        "kind": "user",
+        "icon": "user",
+        "tint": "lilac",
+        "textSize": "m",
+        "layout": "icon"
+      }
+    },
+    {
+      "id": "brand-name",
+      "type": "textNode",
+      "position": {
+        "x": 62,
+        "y": 954
+      },
+      "data": {
+        "text": "Tu nombre o marca",
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "fontSize": 15,
+        "color": "#22223b",
+        "fontFamily": "inter"
+      }
+    },
+    {
+      "id": "brand-site",
+      "type": "textNode",
+      "position": {
+        "x": 62,
+        "y": 973
+      },
+      "data": {
+        "text": "tu-sitio.com",
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "fontSize": 12,
+        "color": "#64748b",
+        "fontFamily": "inter"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "pod-user-api",
+      "source": "user",
+      "sourceHandle": "right-2",
+      "target": "api",
+      "targetHandle": "left-2",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "Pod manifest",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#9a4a20"
+      },
+      "style": {
+        "stroke": "#9a4a20",
+        "strokeWidth": 1.7
+      },
+      "data": {
+        "dashed": true,
+        "shape": "smooth"
+      }
+    },
+    {
+      "id": "pod-api-etcd",
+      "source": "api",
+      "sourceHandle": "right-2",
+      "target": "etcd",
+      "targetHandle": "left-2",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "Store",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#9a4a20"
+      },
+      "style": {
+        "stroke": "#9a4a20",
+        "strokeWidth": 1.7
+      },
+      "data": {
+        "dashed": true,
+        "shape": "smooth"
+      }
+    },
+    {
+      "id": "pod-api-scheduler",
+      "source": "api",
+      "sourceHandle": "bottom-3",
+      "target": "scheduler",
+      "targetHandle": "top-3",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#9a4a20"
+      },
+      "style": {
+        "stroke": "#9a4a20",
+        "strokeWidth": 1.7
+      },
+      "data": {
+        "dashed": true,
+        "shape": "smooth"
+      }
+    },
+    {
+      "id": "pod-scheduler-nodes",
+      "source": "scheduler",
+      "sourceHandle": "left-2",
+      "target": "nodes",
+      "targetHandle": "right",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "Select node",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#9a4a20"
+      },
+      "style": {
+        "stroke": "#9a4a20",
+        "strokeWidth": 1.7
+      },
+      "data": {
+        "dashed": true,
+        "shape": "smooth"
+      }
+    },
+    {
+      "id": "pod-scheduler-etcd",
+      "source": "scheduler",
+      "sourceHandle": "right-2",
+      "target": "etcd",
+      "targetHandle": "bottom-3",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "Fetch pod details",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#9a4a20"
+      },
+      "style": {
+        "stroke": "#9a4a20",
+        "strokeWidth": 1.7
+      },
+      "data": {
+        "dashed": true,
+        "shape": "smooth"
+      }
+    },
+    {
+      "id": "pod-scheduler-kubelet",
+      "source": "scheduler",
+      "sourceHandle": "bottom-3",
+      "target": "kubelet",
+      "targetHandle": "top-3",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#9a4a20"
+      },
+      "style": {
+        "stroke": "#9a4a20",
+        "strokeWidth": 1.7
+      },
+      "data": {
+        "dashed": true,
+        "shape": "smooth"
+      }
+    },
+    {
+      "id": "pod-kubelet-sandbox",
+      "source": "kubelet",
+      "sourceHandle": "bottom-3",
+      "target": "sandbox",
+      "targetHandle": "top",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "Create pod sandbox on node",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#9a4a20"
+      },
+      "style": {
+        "stroke": "#9a4a20",
+        "strokeWidth": 1.7
+      },
+      "data": {
+        "dashed": true,
+        "shape": "smooth"
+      }
+    },
+    {
+      "id": "pod-sandbox-registry",
+      "source": "sandbox",
+      "sourceHandle": "left",
+      "target": "registry",
+      "targetHandle": "right-2",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "Fetch images",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#9a4a20"
+      },
+      "style": {
+        "stroke": "#9a4a20",
+        "strokeWidth": 1.7
+      },
+      "data": {
+        "dashed": true,
+        "shape": "smooth"
+      }
+    },
+    {
+      "id": "pod-sandbox-stages",
+      "source": "sandbox",
+      "sourceHandle": "right",
+      "target": "stages",
+      "targetHandle": "left",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#9a4a20"
+      },
+      "style": {
+        "stroke": "#9a4a20",
+        "strokeWidth": 1.7
+      },
+      "data": {
+        "dashed": true,
+        "shape": "smooth"
+      }
+    },
+    {
+      "id": "pod-sandbox-termination",
+      "source": "sandbox",
+      "sourceHandle": "bottom",
+      "target": "termination",
+      "targetHandle": "top-3",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "Delete a pod",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#9a4a20"
+      },
+      "style": {
+        "stroke": "#9a4a20",
+        "strokeWidth": 1.7
+      },
+      "data": {
+        "dashed": true,
+        "shape": "smooth"
+      }
+    },
+    {
+      "id": "pod-termination-container-1",
+      "source": "termination",
+      "sourceHandle": "left-1",
+      "target": "container-1",
+      "targetHandle": "right-2",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "SIGTERM",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#9a4a20"
+      },
+      "style": {
+        "stroke": "#9a4a20",
+        "strokeWidth": 1.7
+      },
+      "data": {
+        "dashed": true,
+        "shape": "curve",
+        "labelOffset": {
+          "x": 0,
+          "y": 53
+        }
+      }
+    },
+    {
+      "id": "pod-termination-container-2",
+      "source": "termination",
+      "sourceHandle": "left-3",
+      "target": "container-2",
+      "targetHandle": "right-2",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#9a4a20"
+      },
+      "style": {
+        "stroke": "#9a4a20",
+        "strokeWidth": 1.7
+      },
+      "data": {
+        "dashed": true,
+        "shape": "curve"
+      }
+    },
+    {
+      "id": "pod-termination-cleanup",
+      "source": "termination",
+      "sourceHandle": "right-2",
+      "target": "cleanup",
+      "targetHandle": "left-2",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#9a4a20"
+      },
+      "style": {
+        "stroke": "#9a4a20",
+        "strokeWidth": 1.7
+      },
+      "data": {
+        "dashed": true,
+        "shape": "smooth"
+      }
+    },
+    {
+      "id": "pod-cleanup-cleanup-steps",
+      "source": "cleanup",
+      "sourceHandle": "bottom-3",
+      "target": "cleanup-steps",
+      "targetHandle": "top-end",
+      "type": "smoothstep",
+      "animated": false,
+      "label": "",
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#9a4a20"
+      },
+      "style": {
+        "stroke": "#9a4a20",
+        "strokeWidth": 1.7
+      },
+      "data": {
+        "dashed": true,
+        "shape": "smooth"
+      }
+    }
+  ]
+}
