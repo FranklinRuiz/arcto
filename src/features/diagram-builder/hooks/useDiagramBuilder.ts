@@ -863,11 +863,11 @@ export function useDiagramBuilder() {
     URL.revokeObjectURL(url);
   }, [nodes, edges, scenes, diagramStyle]);
 
-  const exportPng = useCallback((title = 'diagrama-software') => {
+  /** Draws the whole diagram as a PNG data URL. Null when there is nothing to draw. */
+  const renderPng = useCallback((): Promise<string> | null => {
     const viewportEl = document.querySelector('.react-flow__viewport') as HTMLElement | null;
-    if (!viewportEl || nodes.length === 0) return;
+    if (!viewportEl || nodes.length === 0) return null;
 
-    const safeFilename = title.trim().replace(/[<>:"/\\|?*]/g, '').replace(/\s+/g, '-') || 'diagrama-software';
     const theme = diagramStyle === 'classic' ? null : INFOGRAPHIC_THEMES[diagramStyle];
     const PADDING = theme ? 28 : 64;
     const nodesBounds = getNodesBounds(nodes);
@@ -923,7 +923,7 @@ export function useDiagramBuilder() {
     const restoreEdgeStyles = () => restoreEdgePaths.forEach((restore) => restore());
 
     const pixelRatio = 2;
-    toPng(viewportEl, {
+    return toPng(viewportEl, {
       width: imageWidth,
       height: imageHeight,
       backgroundColor: theme ? undefined : '#ffffff',
@@ -935,18 +935,45 @@ export function useDiagramBuilder() {
       },
     }).then((dataUrl) => (
       theme ? paintInfographicBackground(dataUrl, theme, { x, y }, pixelRatio) : dataUrl
-    )).then((dataUrl) => {
+    )).finally(() => {
+      restoreMarkers();
+      restoreEdgeStyles();
+    });
+  }, [nodes, diagramStyle]);
+
+  const exportPng = useCallback((title = 'diagrama-software') => {
+    const safeFilename = title.trim().replace(/[<>:"/\\|?*]/g, '').replace(/\s+/g, '-') || 'diagrama-software';
+    renderPng()?.then((dataUrl) => {
       const link = document.createElement('a');
       link.href = dataUrl;
       link.download = `${safeFilename}.png`;
       link.click();
     }).catch(() => {
       showNotice('No se pudo exportar la imagen', 3500);
-    }).finally(() => {
-      restoreMarkers();
-      restoreEdgeStyles();
     });
-  }, [nodes, diagramStyle, showNotice]);
+  }, [renderPng, showNotice]);
+
+  /** Puts the diagram on the clipboard, ready to paste in PowerPoint, Word, Teams… */
+  const copyPng = useCallback(async () => {
+    if (typeof ClipboardItem === 'undefined' || !navigator.clipboard?.write) {
+      showNotice('Este navegador no permite copiar imágenes. Usa "Exportar como imagen (PNG)"', 4500);
+      return;
+    }
+    const image = renderPng();
+    if (!image) {
+      showNotice('El diagrama está vacío: no hay nada que copiar', 3500);
+      return;
+    }
+    try {
+      // The clipboard gets the promise, not the finished image: browsers only accept
+      // the write right after the click, and drawing a big diagram takes longer.
+      const blob = image.then((dataUrl) => fetch(dataUrl)).then((response) => response.blob());
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      showNotice('Imagen copiada. Pégala con Ctrl+V', 3000);
+    } catch {
+      showNotice('No se pudo copiar la imagen. Usa "Exportar como imagen (PNG)"', 4500);
+    }
+  }, [renderPng, showNotice]);
 
   /** Replaces the whole diagram — used by import and by the templates. */
   const loadDiagram = useCallback((payload: DiagramPayload) => {
@@ -1039,6 +1066,7 @@ export function useDiagramBuilder() {
     clearDiagram,
     exportJson,
     exportPng,
+    copyPng,
     importJson,
     loadTemplate,
     diagramStyle,

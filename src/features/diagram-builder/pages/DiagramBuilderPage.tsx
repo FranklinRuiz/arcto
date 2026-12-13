@@ -104,6 +104,7 @@ export function DiagramBuilderPage() {
         clearDiagram={builder.clearDiagram}
         exportJson={builder.exportJson}
         exportPng={builder.exportPng}
+        copyPng={builder.copyPng}
         importJson={handleImport}
         sizeMode={sizeMode}
         onSizeModeChange={setSizeMode}

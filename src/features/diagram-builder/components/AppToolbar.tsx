@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react';
 import {
-  Activity, AlertTriangle, BrushCleaning, CheckCheck, ChevronRight,
+  Activity, AlertTriangle, BrushCleaning, CheckCheck, ChevronRight, Copy,
   Download, FileImage, FileJson, Layers, LayoutGrid, Loader2,
   LayoutTemplate, MoreHorizontal, Redo2, Trash2, Undo2, Upload, Video,
 } from 'lucide-react';
-import { INFOGRAPHIC_THEMES } from '../constants/infographic.constants';
 import type { AlignAxis, DiagramStyle, InfographicTheme } from '../types/diagram.types';
 import type { SizeMode } from './DiagramCanvas';
+import { ThemePicker } from './ThemePicker';
 
 const ALIGN_ACTIONS: { axis: AlignAxis; title: string; icon: React.ReactNode }[] = [
   {
@@ -37,7 +37,6 @@ const SIZE_MODES: { key: SizeMode; label: string; title: string }[] = [
   { key: 'presentation', label: 'L', title: 'Vista presentación' },
 ];
 
-const THEME_KEYS = Object.keys(INFOGRAPHIC_THEMES) as InfographicTheme[];
 
 interface AppToolbarProps {
   isLibraryOpen: boolean;
@@ -56,6 +55,7 @@ interface AppToolbarProps {
   clearDiagram: () => void;
   exportJson: (title?: string) => void;
   exportPng: (title?: string) => void;
+  copyPng: () => void;
   importJson: (event: ChangeEvent<HTMLInputElement>) => void;
   sizeMode: SizeMode;
   onSizeModeChange: (mode: SizeMode) => void;
@@ -85,6 +85,7 @@ export function AppToolbar({
   clearDiagram,
   exportJson,
   exportPng,
+  copyPng,
   importJson,
   sizeMode,
   onSizeModeChange,
@@ -316,17 +317,7 @@ export function AppToolbar({
           >
             Infografía
           </button>
-          {isInfographic && (
-            <select
-              className="theme-select"
-              aria-label="Tema de la infografía"
-              title={`Tema: ${INFOGRAPHIC_THEMES[diagramStyle].title}`}
-              value={diagramStyle}
-              onChange={(e) => onDiagramStyleChange(e.target.value as InfographicTheme)}
-            >
-              {THEME_KEYS.map((key) => <option key={key} value={key}>{INFOGRAPHIC_THEMES[key].label}</option>)}
-            </select>
-          )}
+          {diagramStyle !== 'classic' && <ThemePicker value={diagramStyle} onChange={onDiagramStyleChange} />}
         </div>
 
         {/* Size mode */}
@@ -386,6 +377,16 @@ export function AppToolbar({
               >
                 <FileImage size={14} />
                 <span>Exportar como imagen (PNG)</span>
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => { copyPng(); setShowExportMenu(false); }}
+                className="more-menu-item"
+                title="Para pegar en PowerPoint, Word, Teams o un correo"
+              >
+                <Copy size={14} />
+                <span>Copiar imagen</span>
               </button>
             </div>
           )}

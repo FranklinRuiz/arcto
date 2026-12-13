@@ -121,6 +121,7 @@ Infografías de ejemplo listas para **Importar**:
 - Arrastrar y soltar elementos desde la paleta
 - **16 puntos de conexión** por nodo, visibles al pasar el cursor con animación
 - Conexiones en ángulo, rectas o curvas, con etiqueta editable — el protocolo se **sugiere automáticamente** según el tipo de nodo origen/destino (p. ej. Backend → Base de Datos sugiere `JDBC`) y siempre es editable con doble clic
+- **Cambiar el tipo** de un elemento desde el panel de propiedades, con una lista por grupos, iconos y buscador
 - Selección con un clic: abre el panel de propiedades del nodo o conexión en el sidebar
 - **Contenedores redimensionables desde cualquier borde** (no solo las esquinas), con alineación de título configurable (izquierda / centro / derecha)
 - **Modo presentación**: bloquea la edición del lienzo (arrastrar, redimensionar, conectar, borrar) y, al hacer clic en un nodo, anima el flujo de datos **hacia adelante** por sus conexiones salientes — el nodo origen brilla de forma continua y cada nodo destino destella justo al recibir la señal, simulando una petición viajando de un componente a otro. Ideal para demos.
@@ -142,13 +143,14 @@ Infografías de ejemplo listas para **Importar**:
 - **Guardado automático** en `localStorage` — el diagrama sobrevive a recargas
 - **Deshacer** con `Ctrl+Z` / `Cmd+Z` y **rehacer** con `Ctrl+Y` / `Ctrl+Shift+Z` — hasta 60 pasos
 - **Exportar** como archivo `.arcto` (para compartir o hacer backup) o como imagen PNG
+- **Copiar imagen** (menú Exportar): deja el diagrama en el portapapeles para pegarlo con `Ctrl+V` en PowerPoint, Word, Teams o un correo
 - **Importar** archivos `.arcto` o `.json`
 
 ### Barra de herramientas
 - Deshacer (`Ctrl+Z`), rehacer (`Ctrl+Y`) y eliminar selección (`Supr`)
 - Alinear nodos seleccionados horizontal o verticalmente (2+ nodos)
 - Alternar el panel de elementos
-- Importar / exportar el diagrama (`.arcto` o PNG)
+- Importar / exportar el diagrama (`.arcto` o PNG) y copiarlo como imagen
 - Cambiar entre los estilos **Clásico** e **Infografía**, y el tema de esta última
 - Cargar la plantilla de infografía (con confirmación)
 - Limpiar el lienzo (con confirmación)
@@ -221,24 +223,29 @@ src/
 │       │   ├── IconNode.tsx
 │       │   ├── InfographicThemeContext.ts
 │       │   ├── InlineEditableEdge.tsx   # conexiones + edición inline
+│       │   ├── KindPicker.tsx           # lista de tipos con buscador
 │       │   ├── LabelNode.tsx
 │       │   ├── LibraryPanel.tsx         # paleta de elementos
 │       │   ├── PalettePanel.tsx         # panel de propiedades (sidebar)
 │       │   ├── ScenePanel.tsx
 │       │   ├── Sidebar.tsx
 │       │   ├── SoftwareNode.tsx
-│       │   └── TextNode.tsx
+│       │   ├── TextNode.tsx
+│       │   └── ThemePicker.tsx          # selector de tema de Infografía
 │       ├── constants/
 │       │   ├── c4.constants.ts          # paleta y colores C4
 │       │   ├── diagram.constants.ts
 │       │   ├── infographic.constants.ts # temas: colores, letra y conectores
 │       │   └── podLifecycle.template.ts # plantilla del Pod de Kubernetes
-│       ├── hooks/useDiagramBuilder.ts   # lógica central del editor
+│       ├── hooks/
+│       │   ├── useDiagramBuilder.ts     # lógica central del editor
+│       │   └── useOutsidePress.ts       # cerrar menús al hacer clic fuera
 │       ├── pages/DiagramBuilderPage.tsx
 │       ├── types/diagram.types.ts
 │       ├── utils/
 │       │   ├── diagramFactory.ts        # creación de nodos/edges + inferencia de protocolo
 │       │   ├── diagramValidation.ts
+│       │   ├── kindSearch.ts            # búsqueda de tipos
 │       │   └── pngBackground.ts         # fondo del PNG en Infografía
 │       └── __tests__/
 │           ├── c4.test.ts
@@ -246,6 +253,7 @@ src/
 │           ├── diagramValidation.test.ts
 │           ├── icons.test.ts
 │           ├── infographicThemes.test.ts
+│           ├── kindSearch.test.ts
 │           └── podLifecycleTemplate.test.ts
 └── styles/index.css
 ```

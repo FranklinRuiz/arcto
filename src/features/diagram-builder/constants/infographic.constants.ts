@@ -40,8 +40,8 @@ const CLEAN_FONT = '"Segoe UI", Inter, ui-sans-serif, system-ui, sans-serif';
 export const INFOGRAPHIC_THEMES: Record<InfographicTheme, InfographicThemeDef> = {
   infographic: {
     label: 'Cómic',
-    title: 'Letra tipo cómic, colores pastel y conectores punteados',
-    canvas: '#ffffff',
+    title: 'Letra tipo cómic y colores pastel',
+    canvas: '#f6f6f6',
     grid: '#e7e7e7',
     line: '#8d8fa3',
     dashedConnectors: true,
@@ -81,7 +81,7 @@ export const INFOGRAPHIC_THEMES: Record<InfographicTheme, InfographicThemeDef> =
   },
   corporate: {
     label: 'Corporativo',
-    title: 'Letra limpia, fondo blanco, colores sobrios y conectores sólidos',
+    title: 'Fondo blanco y colores sobrios',
     canvas: '#ffffff',
     grid: '#ffffff',
     line: '#cbd5e1',
@@ -131,7 +131,7 @@ export const INFOGRAPHIC_THEMES: Record<InfographicTheme, InfographicThemeDef> =
   },
   dark: {
     label: 'Oscuro',
-    title: 'Letra limpia, fondo azul noche y colores vivos',
+    title: 'Fondo azul noche y colores vivos',
     canvas: '#0b1020',
     grid: '#141c33',
     line: '#3a4876',

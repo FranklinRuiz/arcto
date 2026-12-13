@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { PALETTE, getKindStyle } from '../constants/diagram.constants';
+import { getKindStyle } from '../constants/diagram.constants';
 import { C4_COLORS, c4HasTechnology, formatC4Meta } from '../constants/c4.constants';
 import { DEFAULT_CONNECTOR, getDefaultTint, themeColor } from '../constants/infographic.constants';
 import { useInfographicTheme } from './InfographicThemeContext';
 import type { CardLayout, CardTextSize, EdgeShape, Tint, C4BoundaryData, C4NodeData, C4TitleData, GroupFormData, LabelFormData, NodeFormData, NodeKind, SoftwareEdge, SoftwareNode } from '../types/diagram.types';
 import { buildNodeFormFromNode } from '../utils/diagramFactory';
 import { getIconMap } from './icons/DiagramIcons';
+import { KindPicker } from './KindPicker';
 import { C4ShapeSvg } from './c4/C4ShapeSvg';
 
 interface PalettePanelProps {
@@ -601,22 +602,7 @@ function NodePropertiesPanel({
           </label>
           <div className="form-field">
             <span>Tipo</span>
-            <div className="kind-select-row">
-              <span className="kind-select-badge" style={{ color: c.color, background: c.bg }}>
-                {KindIcon && <KindIcon size={14} />}
-              </span>
-              <div className="select-wrapper">
-                <select
-                  value={form.kind}
-                  onChange={(e) => update('kind', e.target.value as NodeKind)}
-                  className="form-control form-control--select"
-                >
-                  {PALETTE.map((item) => (
-                    <option key={item.type} value={item.type}>{item.label}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
+            <KindPicker value={form.kind} infographic={infographic} onChange={(kind) => update('kind', kind)} />
           </div>
           {infographic && <InfographicCardFields form={form} onChange={patchForm} />}
         </div>
