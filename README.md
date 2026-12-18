@@ -36,7 +36,7 @@ Arcto es un editor de diagramas de arquitectura que corre completamente en el na
 
 También puedes dibujar los seis diagramas del [modelo C4](https://c4model.com/diagrams) (System Context, Container, Component, System Landscape, Dynamic y Deployment) con la misma notación que usa su documentación.
 
-Y si el diagrama es para explicar o presentar, cámbialo al estilo **Infografía** y elige uno de sus tres temas: Cómic, Corporativo u Oscuro.
+Y si el diagrama es para explicar o presentar, cámbialo al estilo **Infografía** y elige uno de sus cuatro temas: Cómic, Vivo, Corporativo u Oscuro.
 
 ---
 
@@ -86,11 +86,12 @@ Diagramas de ejemplo listos para **Importar**:
 - [`docs/examples/c4-component-diagram.json`](docs/examples/c4-component-diagram.json): Component View del Backend
 
 ### Infografías y temas
-Todo diagrama puede verse en dos estilos, que se cambian desde la barra superior: **Clásico** (tarjetas técnicas) e **Infografía** (tarjetas con icono de color, grupos con fondo y conectores con etiqueta). Dentro de Infografía hay tres temas:
+Todo diagrama puede verse en dos estilos, que se cambian desde la barra superior: **Clásico** (tarjetas técnicas) e **Infografía** (tarjetas con icono de color, grupos con fondo y conectores con etiqueta). Dentro de Infografía hay cuatro temas:
 
 | Tema | Aspecto | Ideal para |
 |---|---|---|
 | **Cómic** | Letra tipo cómic, colores pastel, cuadrícula y conectores punteados | Redes y material didáctico |
+| **Vivo** | Letra limpia, fondo blanco, colores intensos y bordes de color | Infografías y comparativas |
 | **Corporativo** | Letra limpia, fondo blanco, colores sobrios y conectores sólidos | Comités y documentos |
 | **Oscuro** | Letra limpia, fondo azul noche y colores vivos | Presentaciones en pantalla |
 
@@ -105,8 +106,12 @@ Todo diagrama puede verse en dos estilos, que se cambian desde la barra superior
 
 </details>
 
+El tema **Vivo**, en una comparativa ([`monolith-microservices-serverless-vivo.arcto`](docs/examples/monolith-microservices-serverless-vivo.arcto)):
+
+![Comparativa de arquitecturas en el tema Vivo](docs/infografia-vivo.png)
+
 - **Tarjetas:** color del círculo, disposición (horizontal, vertical o solo icono), tres tamaños de texto, subtítulo opcional y redimensión libre.
-- **Grupos y etiquetas:** ocho colores de fondo que cada tema adapta a su paleta.
+- **Grupos y etiquetas:** ocho colores de fondo que cada tema adapta a su paleta. En **Vivo** se elige además el tono: suave, medio o fuerte.
 - **Conectores:** en ángulo, rectos o curvos. La etiqueta se arrastra para moverla y se edita con doble clic.
 - El estilo y el tema **se guardan con el diagrama**, se pueden deshacer y se respetan al exportar el PNG. Los colores personalizados no cambian con el tema.
 

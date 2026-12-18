@@ -3,7 +3,7 @@ import { getKindStyle } from '../constants/diagram.constants';
 import { C4_COLORS, c4HasTechnology, formatC4Meta } from '../constants/c4.constants';
 import { DEFAULT_CONNECTOR, getDefaultTint, themeColor } from '../constants/infographic.constants';
 import { useInfographicTheme } from './InfographicThemeContext';
-import type { CardLayout, CardTextSize, EdgeShape, Tint, C4BoundaryData, C4NodeData, C4TitleData, GroupFormData, LabelFormData, NodeFormData, NodeKind, SoftwareEdge, SoftwareNode } from '../types/diagram.types';
+import type { CardLayout, CardTextSize, EdgeShape, FillTone, Tint, C4BoundaryData, C4NodeData, C4TitleData, GroupFormData, LabelFormData, NodeFormData, NodeKind, SoftwareEdge, SoftwareNode } from '../types/diagram.types';
 import { buildNodeFormFromNode } from '../utils/diagramFactory';
 import { getIconMap } from './icons/DiagramIcons';
 import { KindPicker } from './KindPicker';
@@ -55,6 +55,38 @@ function TintField({ label, noneLabel, value, onChange }: { label: string; noneL
           aria-label={noneLabel}
           onClick={() => onChange('none')}
         />
+      </div>
+    </div>
+  );
+}
+
+const FILL_TONES: Array<{ value: FillTone; label: string; fill: 'area' | 'badge' | 'strong' }> = [
+  { value: 'soft',   label: 'Suave',  fill: 'area' },
+  { value: 'medium', label: 'Medio',  fill: 'badge' },
+  { value: 'strong', label: 'Fuerte', fill: 'strong' },
+];
+
+/** How strong the fill is. Hidden in themes without a strong fill. */
+function ToneField({ tint, value, onChange }: { tint: Tint; value: FillTone; onChange: (tone: FillTone) => void }) {
+  const { tints } = useInfographicTheme();
+  if (tint === 'none' || !tints[tint].strong) return null;
+  return (
+    <div className="form-field">
+      <span>Tono</span>
+      <div className="style-grid style-grid--3">
+        {FILL_TONES.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            className={`style-btn${value === option.value ? ' style-btn--active' : ''}`}
+            onClick={() => onChange(option.value)}
+          >
+            <svg width="32" height="18" viewBox="0 0 32 18" aria-hidden>
+              <rect x="1" y="1" width="30" height="16" rx="4" fill={tints[tint][option.fill]} stroke={tints[tint].line} strokeWidth="1.5" />
+            </svg>
+            <span>{option.label}</span>
+          </button>
+        ))}
       </div>
     </div>
   );
@@ -324,7 +356,7 @@ function GroupPropertiesPanel({
   node: SoftwareNode;
   onLiveUpdate: (nodeId: string, patch: Partial<GroupFormData>) => void;
 }) {
-  const data = node.data as unknown as { label: string; color: string; dashed?: boolean; rounded?: boolean; filled?: boolean; labelAlign?: 'left' | 'center' | 'right'; tint?: Tint };
+  const data = node.data as unknown as { label: string; color: string; dashed?: boolean; rounded?: boolean; filled?: boolean; labelAlign?: 'left' | 'center' | 'right'; tint?: Tint; tone?: FillTone };
   const [form, setForm] = useState<GroupFormData>({
     label: data.label,
     color: data.color,
@@ -333,6 +365,7 @@ function GroupPropertiesPanel({
     filled: data.filled === true,
     labelAlign: data.labelAlign ?? 'left',
     tint: data.tint,
+    tone: data.tone,
   });
   const labelRef = useRef<HTMLInputElement>(null);
   const prevNodeIdRef = useRef(node.id);
@@ -340,8 +373,8 @@ function GroupPropertiesPanel({
   useEffect(() => {
     if (node.id === prevNodeIdRef.current) return;
     prevNodeIdRef.current = node.id;
-    const d = node.data as unknown as { label: string; color: string; dashed?: boolean; rounded?: boolean; filled?: boolean; labelAlign?: 'left' | 'center' | 'right'; tint?: Tint };
-    setForm({ label: d.label, color: d.color, dashed: d.dashed !== false, rounded: d.rounded !== false, filled: d.filled === true, labelAlign: d.labelAlign ?? 'left', tint: d.tint });
+    const d = node.data as unknown as { label: string; color: string; dashed?: boolean; rounded?: boolean; filled?: boolean; labelAlign?: 'left' | 'center' | 'right'; tint?: Tint; tone?: FillTone };
+    setForm({ label: d.label, color: d.color, dashed: d.dashed !== false, rounded: d.rounded !== false, filled: d.filled === true, labelAlign: d.labelAlign ?? 'left', tint: d.tint, tone: d.tone });
   }, [node]);
 
   const update = <K extends keyof GroupFormData>(field: K, value: GroupFormData[K]) => {
@@ -417,7 +450,10 @@ function GroupPropertiesPanel({
             </div>
           </div>
           {infographic ? (
-            <TintField label="Color de fondo" noneLabel="Sin fondo" value={form.tint ?? 'blue'} onChange={(tint) => update('tint', tint)} />
+            <>
+              <TintField label="Color de fondo" noneLabel="Sin fondo" value={form.tint ?? 'blue'} onChange={(tint) => update('tint', tint)} />
+              <ToneField tint={form.tint ?? 'blue'} value={form.tone ?? 'soft'} onChange={(tone) => update('tone', tone)} />
+            </>
           ) : (
           <div className="form-field">
             <span>Color</span>
@@ -620,15 +656,15 @@ function LabelPropertiesPanel({
   node: SoftwareNode;
   onLiveUpdate: (nodeId: string, patch: Partial<LabelFormData>) => void;
 }) {
-  const data = node.data as unknown as { text: string; color: string; rotation: number; bold?: boolean; tint?: Tint };
-  const [form, setForm] = useState<LabelFormData>({ text: data.text, color: data.color, rotation: data.rotation ?? 0, bold: data.bold ?? false, tint: data.tint });
+  const data = node.data as unknown as { text: string; color: string; rotation: number; bold?: boolean; tint?: Tint; tone?: FillTone };
+  const [form, setForm] = useState<LabelFormData>({ text: data.text, color: data.color, rotation: data.rotation ?? 0, bold: data.bold ?? false, tint: data.tint, tone: data.tone });
   const prevNodeIdRef = useRef(node.id);
 
   useEffect(() => {
     if (node.id === prevNodeIdRef.current) return;
     prevNodeIdRef.current = node.id;
-    const d = node.data as unknown as { text: string; color: string; rotation: number; bold?: boolean; tint?: Tint };
-    setForm({ text: d.text, color: d.color, rotation: d.rotation ?? 0, bold: d.bold ?? false, tint: d.tint });
+    const d = node.data as unknown as { text: string; color: string; rotation: number; bold?: boolean; tint?: Tint; tone?: FillTone };
+    setForm({ text: d.text, color: d.color, rotation: d.rotation ?? 0, bold: d.bold ?? false, tint: d.tint, tone: d.tone });
   }, [node]);
 
   const update = <K extends keyof LabelFormData>(field: K, value: LabelFormData[K]) => {
@@ -672,7 +708,10 @@ function LabelPropertiesPanel({
             </div>
           </label>
           {infographic ? (
-            <TintField label="Color" noneLabel="Blanco" value={form.tint ?? 'yellow'} onChange={(tint) => update('tint', tint)} />
+            <>
+              <TintField label="Color" noneLabel="Blanco" value={form.tint ?? 'yellow'} onChange={(tint) => update('tint', tint)} />
+              <ToneField tint={form.tint ?? 'yellow'} value={form.tone ?? 'medium'} onChange={(tone) => update('tone', tone)} />
+            </>
           ) : (
           <div className="form-field">
             <span>Color</span>

@@ -1,7 +1,7 @@
 import { useContext } from 'react';
 import { Handle, NodeResizer, Position, type NodeProps } from '@xyflow/react';
 import type { GroupNode } from '../types/diagram.types';
-import { tintColor } from '../constants/infographic.constants';
+import { tintLine, toneFill } from '../constants/infographic.constants';
 import { EdgeEditContext } from './EdgeEditContext';
 import { useInfographicTheme } from './InfographicThemeContext';
 
@@ -16,10 +16,12 @@ export function GroupNodeComponent({ data, selected }: NodeProps<GroupNode>) {
   const theme = useInfographicTheme();
   const isDashed = data.dashed !== false;
   const borderRadius = data.rounded !== false ? 12 : 4;
-  const color = infographic ? theme.line : data.color;
+  const color = infographic ? tintLine(theme, data.tint ?? 'blue') : data.color;
   const bg = infographic
-    ? tintColor(theme, data.tint ?? 'blue', 'area')
+    ? toneFill(theme, data.tint ?? 'blue', data.tone, 'soft').fill
     : data.filled ? data.color + '14' : 'transparent';
+  // In themes with strong fills the title takes the group's own color.
+  const strongTitle = infographic && data.tint !== 'none' ? theme.tints[data.tint ?? 'blue'].strong : undefined;
   const labelAlign = data.labelAlign ?? 'left';
 
   return (
@@ -66,7 +68,7 @@ export function GroupNodeComponent({ data, selected }: NodeProps<GroupNode>) {
           </svg>
         )}
         {data.label && (
-          <div className="group-node__label" style={{ color, ...LABEL_ALIGN_STYLE[labelAlign] }}>
+          <div className="group-node__label" style={{ color, ...(strongTitle && { background: strongTitle }), ...LABEL_ALIGN_STYLE[labelAlign] }}>
             {data.label}
           </div>
         )}

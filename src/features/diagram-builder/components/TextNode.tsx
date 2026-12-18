@@ -13,6 +13,7 @@ const FONT_SIZES = [10, 12, 14, 16, 18, 20, 24, 28, 32, 40, 48];
 
 const TEXT_COLORS = [
   { value: '#0f172a', name: 'Negro' },
+  { value: '#ffffff', name: 'Blanco' },
   { value: '#64748b', name: 'Gris' },
   { value: '#6366f1', name: 'Índigo' },
   { value: '#0ea5e9', name: 'Azul' },
@@ -28,6 +29,8 @@ const HIGHLIGHTS = [
   { value: '#bfe6b4', name: 'Verde' },
   { value: '#c9d6ff', name: 'Azul' },
   { value: '#fcd3da', name: 'Rosa' },
+  { value: '#c3e8ea', name: 'Turquesa' },
+  { value: '#dcd6f7', name: 'Lila' },
 ];
 
 const TEXT_ICONS = { ...infographicIconMap, ...textIconOverrides };
@@ -64,8 +67,8 @@ export function TextNodeComponent({ id, data, selected }: NodeProps<TextNode>) {
   const { updateNodeData, deleteElements } = useReactFlow();
   const { presentationMode, editingTextNodeId, startEditingText, stopEditingText, infographic } = useContext(EdgeEditContext);
   const theme = useInfographicTheme();
-  const color = themeColor(theme, data.color);
   const highlight = themeHighlight(theme, data.highlight);
+  const color = (highlight && theme.highlightInk) || themeColor(theme, data.color);
   const editing = editingTextNodeId === id && !presentationMode;
   const [draft, setDraft] = useState('');
   const [openMenu, setOpenMenu] = useState<Menu>(null);

@@ -4,7 +4,7 @@ import { Handle, NodeResizer, Position, useStore, type NodeProps } from '@xyflow
 import type { SoftwareNode } from '../types/diagram.types';
 import { getIconMap, ServerIcon } from './icons/DiagramIcons';
 import { getKindStyle } from '../constants/diagram.constants';
-import { getDefaultTint, tintColor } from '../constants/infographic.constants';
+import { getDefaultTint, tintColor, tintLine } from '../constants/infographic.constants';
 import { EdgeEditContext } from './EdgeEditContext';
 import { useInfographicTheme } from './InfographicThemeContext';
 
@@ -44,7 +44,7 @@ export function SoftwareNodeComponent({ id, data, selected }: NodeProps<Software
     )}
     <div
       className={`software-node${infographicClass}${isResized ? ' software-node--resized' : ''}${selected ? ' software-node--selected' : ''}${isBeacon ? ' software-node--beacon' : ''}${isBeacon && scenePlaybackActive ? ' software-node--beacon-once' : ''}${isArrival ? ' software-node--arrival' : ''}${isArrival && scenePlaybackActive ? ' software-node--arrival-once' : ''}`}
-      style={{ '--cat-border': style.border, '--cat-bg': style.bg } as CSSVarProps}
+      style={{ '--cat-border': style.border, '--cat-bg': style.bg, ...(infographic && { '--ig-line': tintLine(theme, tint) }) } as CSSVarProps}
     >
       {isCompleted && (
         <span className="software-node__check-badge">

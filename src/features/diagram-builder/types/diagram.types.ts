@@ -114,10 +114,13 @@ export type NodeKind = (typeof NODE_KINDS)[keyof typeof NODE_KINDS];
 export type DiagramStyle = 'classic' | InfographicTheme;
 
 /** Themes of the "Infografía" style. 'infographic' is the original comic look and keeps its old name in saved diagrams. */
-export type InfographicTheme = 'infographic' | 'corporate' | 'dark';
+export type InfographicTheme = 'infographic' | 'vivid' | 'corporate' | 'dark';
 
 /** Fills of the infographic style; each theme gives them its own color. 'none' = no circle / no fill. */
 export type Tint = 'pink' | 'lilac' | 'blue' | 'teal' | 'green' | 'yellow' | 'peach' | 'grey' | 'none';
+
+/** How strong a fill is, in the themes that offer it. Missing = the usual one for that element. */
+export type FillTone = 'soft' | 'medium' | 'strong';
 
 export type CardLayout = 'row' | 'stack' | 'icon';
 export type CardTextSize = 's' | 'm' | 'l';
@@ -166,6 +169,7 @@ export interface GroupNodeData extends Record<string, unknown> {
   labelAlign?: GroupLabelAlign;
   /** Infographic style only. */
   tint?: Tint;
+  tone?: FillTone;
 }
 
 export interface GroupFormData {
@@ -176,6 +180,7 @@ export interface GroupFormData {
   filled?: boolean;
   labelAlign?: GroupLabelAlign;
   tint?: Tint;
+  tone?: FillTone;
 }
 
 export type SoftwareNode = Node<SoftwareNodeData, 'softwareNode'>;
@@ -217,6 +222,7 @@ export interface LabelNodeData extends Record<string, unknown> {
   bold?: boolean;
   /** Infographic style only. */
   tint?: Tint;
+  tone?: FillTone;
 }
 export interface LabelFormData {
   text: string;
@@ -224,6 +230,7 @@ export interface LabelFormData {
   rotation: number;
   bold: boolean;
   tint?: Tint;
+  tone?: FillTone;
 }
 export type LabelNode = Node<LabelNodeData, 'labelNode'>;
 

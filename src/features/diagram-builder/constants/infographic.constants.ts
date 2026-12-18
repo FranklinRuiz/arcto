@@ -1,10 +1,11 @@
-import { NODE_KINDS, type InfographicTheme, type NodeKind, type Tint } from '../types/diagram.types';
+import { NODE_KINDS, type FillTone, type InfographicTheme, type NodeKind, type Tint } from '../types/diagram.types';
 import { KIND_CATEGORY, type NodeCategory } from './diagram.constants';
 
 type FillTint = Exclude<Tint, 'none'>;
 
 /** `badge` fills icon circles and status pills; `area` is the softer fill used by groups. */
-type TintFill = { label: string; badge: string; area: string };
+/** `strong` carries white text and `line` outlines groups and cards; missing = the theme has no such variant. */
+type TintFill = { label: string; badge: string; area: string; strong?: string; line?: string };
 
 /** Color a connector gets until the user picks one. Each theme translates it like any other color. */
 export const DEFAULT_CONNECTOR = '#9a4a20';
@@ -22,6 +23,8 @@ export interface InfographicThemeDef {
   dashedConnectors: boolean;
   /** Text and icons drawn on top of a tint's `badge`. */
   badgeInk: string;
+  /** Text on top of a highlight. Missing = keeps its own color. */
+  highlightInk?: string;
   /** Pill without a tint. */
   plainPill: { fill: string; ink: string };
   /** Inner "paper" of the icons. Missing = whatever is behind the icon. */
@@ -79,6 +82,48 @@ export const INFOGRAPHIC_THEMES: Record<InfographicTheme, InfographicThemeDef> =
       '--ig-link-label': '#fff3ea',
     },
   },
+  vivid: {
+    label: 'Vivo',
+    title: 'Fondo blanco y colores intensos',
+    canvas: '#ffffff',
+    grid: '#ffffff',
+    line: '#94a3b8',
+    dashedConnectors: true,
+    badgeInk: '#111827',
+    highlightInk: '#ffffff',
+    plainPill: { fill: '#ffffff', ink: '#111827' },
+    iconPaper: '#ffffff',
+    tints: {
+      pink:   { label: 'Rosa',     badge: '#ffc2d4', area: '#fff2f6', strong: '#be185d', line: '#d6336c' },
+      lilac:  { label: 'Morado',   badge: '#d3c4fa', area: '#f8f5ff', strong: '#6d4bc4', line: '#7c5fd0' },
+      blue:   { label: 'Azul',     badge: '#c7d0ff', area: '#f0f3ff', strong: '#3f4fd0', line: '#4b5bd6' },
+      teal:   { label: 'Celeste',  badge: '#93e5fb', area: '#effcff', strong: '#0e6f9e', line: '#1482ad' },
+      green:  { label: 'Verde',    badge: '#b5f5a5', area: '#f0fdf1', strong: '#15803d', line: '#1f9d4d' },
+      yellow: { label: 'Amarillo', badge: '#ffe27a', area: '#fffbea', strong: '#a16207', line: '#ca9a04' },
+      peach:  { label: 'Naranja',  badge: '#ffd0a6', area: '#fff6ed', strong: '#c2410c', line: '#ea7a2f' },
+      grey:   { label: 'Gris',     badge: '#dde1e8', area: '#f7f8fa', strong: '#475569', line: '#94a3b8' },
+    },
+    colors: {},
+    highlights: { '#ffe15c': '#b7791f', '#bfe6b4': '#1aa34a', '#c9d6ff': '#4b5bd6', '#fcd3da': '#d6336c', '#c3e8ea': '#0a8fc4', '#dcd6f7': '#6670f5' },
+    vars: {
+      '--ig-font': 'Inter, "Segoe UI", ui-sans-serif, system-ui, sans-serif',
+      '--ig-ink': '#111827',
+      '--ig-muted': '#4b5563',
+      '--ig-line': '#94a3b8',
+      '--ig-card': '#ffffff',
+      '--ig-radius': '10px',
+      '--ig-badge-line': 'transparent',
+      '--ig-badge-ink': '#111827',
+      '--ig-bare-ink': '#111827',
+      '--ig-title-fill': '#111827',
+      '--ig-title-ink': '#ffffff',
+      '--ig-title-line': 'transparent',
+      '--ig-title-radius': '15px',
+      '--ig-pill-line': 'transparent',
+      '--ig-pill-radius': '999px',
+      '--ig-link-label': '#ffffff',
+    },
+  },
   corporate: {
     label: 'Corporativo',
     title: 'Fondo blanco y colores sobrios',
@@ -109,7 +154,7 @@ export const INFOGRAPHIC_THEMES: Record<InfographicTheme, InfographicThemeDef> =
       '#ea580c': { color: '#c2410c' },
       '#f59e0b': { color: '#b45309' },
     },
-    highlights: { '#ffe15c': null, '#bfe6b4': null, '#c9d6ff': null, '#fcd3da': null },
+    highlights: { '#ffe15c': null, '#bfe6b4': null, '#c9d6ff': null, '#fcd3da': null, '#c3e8ea': null, '#dcd6f7': null },
     vars: {
       '--ig-font': CLEAN_FONT,
       '--ig-ink': '#0f172a',
@@ -164,7 +209,7 @@ export const INFOGRAPHIC_THEMES: Record<InfographicTheme, InfographicThemeDef> =
       '#ea580c': { color: '#fb923c' },
       '#f59e0b': { color: '#fbbf24' },
     },
-    highlights: { '#ffe15c': '#854d0e', '#bfe6b4': '#166534', '#c9d6ff': '#1d4ed8', '#fcd3da': '#9f1239' },
+    highlights: { '#ffe15c': '#854d0e', '#bfe6b4': '#166534', '#c9d6ff': '#1d4ed8', '#fcd3da': '#9f1239', '#c3e8ea': '#115e59', '#dcd6f7': '#5b21b6' },
     vars: {
       '--ig-font': CLEAN_FONT,
       '--ig-ink': '#f1f5ff',
@@ -204,6 +249,21 @@ export function getDefaultTint(kind: NodeKind): Tint {
 
 export function tintColor(theme: InfographicThemeDef, tint: Tint, use: 'badge' | 'area'): string {
   return tint === 'none' ? 'transparent' : theme.tints[tint][use];
+}
+
+export function tintLine(theme: InfographicThemeDef, tint: Tint): string {
+  return (tint !== 'none' && theme.tints[tint].line) || theme.line;
+}
+
+/** Fill of a group or pill, and the text color that reads on it. */
+export function toneFill(theme: InfographicThemeDef, tint: Tint, tone: FillTone | undefined, usual: FillTone): { fill: string; ink: string } {
+  if (tint === 'none') return { fill: 'transparent', ink: theme.vars['--ig-ink'] };
+  const { area, badge, strong } = theme.tints[tint];
+  // Only themes with a strong fill offer tones; the rest keep each element's usual one.
+  const used = strong ? tone ?? usual : usual;
+  if (used === 'soft') return { fill: area, ink: theme.vars['--ig-ink'] };
+  if (used === 'strong' && strong) return { fill: strong, ink: '#ffffff' };
+  return { fill: badge, ink: theme.badgeInk };
 }
 
 /** The theme's version of a text or connector color. */

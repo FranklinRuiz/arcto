@@ -1,7 +1,7 @@
 import { useContext } from 'react';
 import { NodeResizer, useStore, type NodeProps } from '@xyflow/react';
 import type { LabelNode } from '../types/diagram.types';
-import { tintColor } from '../constants/infographic.constants';
+import { toneFill } from '../constants/infographic.constants';
 import { EdgeEditContext } from './EdgeEditContext';
 import { useInfographicTheme } from './InfographicThemeContext';
 
@@ -28,7 +28,7 @@ export function LabelNodeComponent({ id, data, selected }: NodeProps<LabelNode>)
           ...(infographic
             ? data.tint === 'none'
               ? { background: theme.plainPill.fill, color: theme.plainPill.ink }
-              : { background: tintColor(theme, data.tint ?? 'yellow', 'badge'), color: theme.badgeInk }
+              : (({ fill, ink }) => ({ background: fill, color: ink }))(toneFill(theme, data.tint ?? 'yellow', data.tone, 'medium'))
             : { borderColor: data.color, background: data.color + '15' }),
           transform: `rotate(${rotation}deg)`,
         }}

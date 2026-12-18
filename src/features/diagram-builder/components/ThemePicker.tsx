@@ -12,7 +12,7 @@ function ThemeSample({ theme }: { theme: InfographicTheme }) {
   const { canvas, tints } = INFOGRAPHIC_THEMES[theme];
   return (
     <span className="theme-sample" style={{ background: canvas }} aria-hidden="true">
-      {SAMPLE_TINTS.map((tint) => <i key={tint} style={{ background: tints[tint].badge }} />)}
+      {SAMPLE_TINTS.map((tint) => <i key={tint} style={{ background: tints[tint].line ?? tints[tint].badge }} />)}
     </span>
   );
 }
